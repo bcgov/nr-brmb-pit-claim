@@ -59,7 +59,7 @@ export class TokenService {
             oidc: true,
             issuer: configuration?.keycloak.issuerUri,
             loginUrl: configuration?.keycloak.authorizationEndpoint,
-            redirectUri: redirectUri ? redirectUri : window.location.href,
+            redirectUri: redirectUri || configuration.application.baseUrl,
             postLogoutRedirectUri: configuration?.application.baseUrl,
             logoutUrl: configuration?.keycloak.logoutUrl,
             tokenEndpoint: configuration?.keycloak.tokenEndpoint,
@@ -74,12 +74,14 @@ export class TokenService {
 
         oauthService.configure(authConfig);
         oauthService.loadDiscoveryDocumentAndTryLogin().then(loginSucceeded => {
+            // debugger;
             if (loginSucceeded && oauthService.getAccessToken()) {
                 this.initAuthFromOAuthService(oauthService);
             } else if (!oauthService.hasValidAccessToken()) {
                 oauthService.initCodeFlow();
             }
         }).catch(error => {
+            // debugger
             console.error('Keycloak discovery or login failed', error);
             oauthService.initCodeFlow();
         });

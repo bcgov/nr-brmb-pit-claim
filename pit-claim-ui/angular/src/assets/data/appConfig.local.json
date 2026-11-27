@@ -6,7 +6,7 @@
     "environment": "LOCAL"
   },
   "rest": {
-    "cirras_claims": "https://cirras-claims-api-route-dev-b3e64d-dev.apps.silver.devops.gov.bc.ca/cirras-claims-api/v1",
+    "cirras_claims": "http://localhost:8081/cirras-claims-api/v1",
     "pit_underwriting_ui": "https://cirras-underwriting-ui-route-dev-a12541-dev.apps.silver.devops.gov.bc.ca/pub/cirras-underwriting"
   },
   "keycloak": {
@@ -14,7 +14,7 @@
     "authorizationEndpoint": "https://dev.loginproxy.gov.bc.ca/auth/realms/standard/protocol/openid-connect/auth",
     "tokenEndpoint": "https://dev.loginproxy.gov.bc.ca/auth/realms/standard/protocol/openid-connect/token",
     "logoutUrl": "https://dev.loginproxy.gov.bc.ca/auth/realms/standard/protocol/openid-connect/logout",
-    "clientId": "nr-brmb-pit-claim-ui-dev-prototype-6807",
+    "clientId": "nr-brmb-pit-claim-ui-api-dev-prototype-6819",
     "authScopes": "openid profile email"
   }
 }
