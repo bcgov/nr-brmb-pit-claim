@@ -45,8 +45,13 @@ export class TokenService {
       checkLoginIframe: false
 
     });
-
   }
+
+    getToken(): string | undefined {
+        return this.keycloak.token;
+    }
+
+
     /////////////////////////////////////
 
     /*
@@ -268,19 +273,30 @@ export class TokenService {
         return (this.tokenDetails) ? this.tokenDetails : null;
     }
 
+    // public doesUserHaveApplicationPermissions(scopes?: string[]): boolean {
+    //     if (this.tokenDetails && this.tokenDetails.scope && this.tokenDetails.scope.length > 0) {
+    //         if (scopes) {
+    //             for (let i = 0; i < scopes.length; i++) {
+    //                 if (this.tokenDetails.scope.indexOf(scopes[i]) == -1) {
+    //                     return false;
+    //                 }
+    //             }
+    //             return true;
+    //         }
+    //     }
+    //     return false;
+    // }
+
+    // every scope should be present in the client roles of the parsed token for the user to have application permissions
     public doesUserHaveApplicationPermissions(scopes?: string[]): boolean {
-        if (this.tokenDetails && this.tokenDetails.scope && this.tokenDetails.scope.length > 0) {
-            if (scopes) {
-                for (let i = 0; i < scopes.length; i++) {
-                    if (this.tokenDetails.scope.indexOf(scopes[i]) == -1) {
-                        return false;
-                    }
-                }
-                return true;
-            }
-        }
-        return false;
+        const parsedToken = this.keycloak.tokenParsed;
+        const clientRoles = parsedToken?.client_roles;
+
+        return !!scopes
+            && Array.isArray(clientRoles)
+            && scopes.every(scope => clientRoles.includes(scope));
     }
+
 
     private handleError(err: any, message?: any) {
         console.error('Unexpected error', err);

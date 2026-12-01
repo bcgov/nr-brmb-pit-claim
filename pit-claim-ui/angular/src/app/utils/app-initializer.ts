@@ -26,7 +26,15 @@ export function appInitFn(injector: Injector): () => Promise<void> {
     debugger
     if (authenticated) {  
       console.log("User is authenticated");
-      // getClaimsCodeTables()
+      await getClaimsCodeTables(tokenService.getToken(), tokenService, injector).toPromise().then((result) => {
+        if (result instanceof HttpErrorResponse) {
+            console.log("Failed to initialize app", result);
+            return Promise.reject();
+        } else {
+            populateClaimsCodeTableCache(result.codeTableList);
+            console.log(CODE_TABLE_CACHE);  
+        }
+      });
     } else {
       console.log("User is not authenticated");
       // potentially show authentication error message to user here
@@ -34,40 +42,41 @@ export function appInitFn(injector: Injector): () => Promise<void> {
   };
 }
 
-export function handleHasToken(token, appConfigService: AppConfigService, tokenService: TokenService, injector: Injector, resolve, reject) {
-  // Fetch code tables if there is access
-  forkJoin(
-      [
-        getClaimsCodeTables(token, tokenService, injector),
-      ]
-  ).pipe(
-      map(results => {
-          if (results[0] instanceof HttpErrorResponse) {
-              console.log("Failed to initialize app", results);
-              reject();
-              return null;
-          } else {
-              //console.log(results);
-              return results;
-          }
-      }),
-      catchError(error => of(error))
-  ).subscribe(results => {
-      if (results) {
-          if (results[0]) { populateClaimsCodeTableCache(results[0].codeTableList); }
-      }
+// export function handleHasToken(token, appConfigService: AppConfigService, tokenService: TokenService, injector: Injector, resolve, reject) {
+//   // Fetch code tables if there is access
+//   forkJoin(
+//       [
+//         getClaimsCodeTables(token, tokenService, injector),
+//       ]
+//   ).pipe(
+//       map(results => {
+//           if (results[0] instanceof HttpErrorResponse) {
+//               console.log("Failed to initialize app", results);
+//               reject();
+//               return null;
+//           } else {
+//               //console.log(results);
+//               return results;
+//           }
+//       }),
+//       catchError(error => of(error))
+//   ).subscribe(results => {
+//       if (results) {
+//           if (results[0]) { populateClaimsCodeTableCache(results[0].codeTableList); }
+//       }
 
-      console.log(CODE_TABLE_CACHE);
-      //console.log(JSON.stringify(CODE_TABLE_CACHE));
-      setTimeout(() => { //the org code hdq loading takes some time...so wait some time for those to populate before resolving
-          console.log("loading code table");
-          resolve();
-      }, 200);
-  });
-}
+//       console.log(CODE_TABLE_CACHE);
+//       //console.log(JSON.stringify(CODE_TABLE_CACHE));
+//       setTimeout(() => { //the org code hdq loading takes some time...so wait some time for those to populate before resolving
+//           console.log("loading code table");
+//           resolve();
+//       }, 200);
+//   });
+// }
 
 export function getClaimsCodeTables(token, tokenService: TokenService, injector: Injector): any {
-  if (tokenService.doesUserHaveApplicationPermissions(["CIRRAS_CLAIMS.GET_TOP_LEVEL", "CIRRAS_CLAIMS.GET_CODE_TABLES"])) {
+  debugger
+    if (tokenService.doesUserHaveApplicationPermissions(["CIRRAS_CLAIMS.GET_TOP_LEVEL", "CIRRAS_CLAIMS.GET_CODE_TABLES"])) {
       let cirrasClaimsApiService = injector.get(CirrasClaimsAPIService);
       let requestId = `CIRRAS-CLAIMS${UUID.UUID().toUpperCase()}`.replace(/-/g, "");
       let ret = cirrasClaimsApiService.getCodeTableListResource(
