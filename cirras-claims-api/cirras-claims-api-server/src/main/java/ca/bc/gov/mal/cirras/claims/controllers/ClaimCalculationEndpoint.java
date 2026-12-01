@@ -50,7 +50,8 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 	@Autowired
 	private CirrasClaimService cirrasClaimService;
 	
-	
+
+	// TODO: Does the security prop need to be updated?
 	@Operation(operationId = "Get the calculation.", summary = "Get the calculation", security = @SecurityRequirement(name = "Webade-OAUTH2", scopes = {Scopes.GET_CALCULATION}), extensions = {@Extension(properties = {@ExtensionProperty(name = "auth-type", value = "#{wso2.x-auth-type.none}"), @ExtensionProperty(name = "throttling-tier", value = "Unlimited") })})
 	@Parameters({
 		@Parameter(name = HeaderConstants.REQUEST_ID_HEADER, description = HeaderConstants.REQUEST_ID_HEADER_DESCRIPTION, required = false, schema = @Schema(implementation = String.class), in = ParameterIn.HEADER),
@@ -73,7 +74,8 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 		Response response = null;
 		
 		logRequest();
-		
+
+		// TODO: Update in BaseEndpointsImpl
 		if(!hasAuthority(Scopes.GET_CALCULATION)) {
 			return Response.status(Status.FORBIDDEN).build();
 		}
@@ -83,7 +85,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 					claimCalculationGuid,
 					toBoolean(doRefreshManualClaimData),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getWebAdeAuthentication());  // TODO: Replace with something like getPitUser().
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
 		} catch (NotFoundException e) {

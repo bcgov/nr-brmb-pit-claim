@@ -63,7 +63,8 @@ import ca.bc.gov.mal.cirras.underwriting.data.models.VerifiedYieldSummary;
 
 public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 
-	
+
+	// TODO
 	public ClaimCalculation getClaimCalculation(ClaimCalculationDto dto, Map<Integer, ClaimDto> quantityClaimMap, FactoryContext context,
 			WebAdeAuthentication authentication) throws FactoryException {
 
@@ -2199,6 +2200,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 		}
 	}
 
+	// TODO
 	private static void setLinks(String claimCalculationGuid, ClaimCalculationRsrc resource, URI baseUri,
 			WebAdeAuthentication authentication) {
 

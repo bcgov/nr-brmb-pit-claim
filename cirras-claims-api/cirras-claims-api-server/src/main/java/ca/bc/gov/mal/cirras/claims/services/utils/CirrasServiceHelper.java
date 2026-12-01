@@ -110,6 +110,7 @@ public class CirrasServiceHelper {
 	// Retrieves the ClaimCalculationUserDto corresponding to the given authentication.
 	// If it does not exist, it is created. If Given Name or Family Name has changed, it is updated.
 	// If it cannot be determined, then returns null.
+	// TODO
 	public ClaimCalculationUserDto getClaimCalculationUserDto(WebAdeAuthentication authentication) throws ServiceException, NotFoundException {
 		logger.debug("<getClaimCalculationUserDto");
 			

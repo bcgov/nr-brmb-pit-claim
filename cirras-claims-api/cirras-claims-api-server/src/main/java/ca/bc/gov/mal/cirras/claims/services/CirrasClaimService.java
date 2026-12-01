@@ -237,6 +237,7 @@ public class CirrasClaimService {
 	//
 	// The "proof of concept" REST service doesn't have any security
 	//
+	// TODO
 	private String getUserId(WebAdeAuthentication authentication) {
 		String userId = "DEFAULT_USERID";
 
@@ -248,6 +249,7 @@ public class CirrasClaimService {
 		return userId;
 	}
 
+	// TODO
 	@Transactional(readOnly = true, rollbackFor = Exception.class)
 	public ClaimList<? extends Claim> getClaimList(Integer claimNumber, String policyNumber,
 			String calculationStatusCode, String sortColumn, String sortDirection, Integer pageNumber,

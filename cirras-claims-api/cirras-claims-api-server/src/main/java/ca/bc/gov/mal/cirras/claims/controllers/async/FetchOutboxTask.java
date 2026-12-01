@@ -74,6 +74,7 @@ public class FetchOutboxTask extends AsynchronousTimerTask {
 		
 		try {
 
+			// TODO
 			WebAdeAuthentication authentication = this.getWebAdeAuthentication();
 
 			for ( OutboxProcessor op : outboxProcessorList ) {

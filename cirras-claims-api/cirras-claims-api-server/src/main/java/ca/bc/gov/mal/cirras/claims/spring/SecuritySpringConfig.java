@@ -39,6 +39,7 @@ public class SecuritySpringConfig  {
 	
 	private static final String DefaultScopes = "CIRRAS_CLAIMS.*";
 
+	// TODO: Might not need the TokenService anymore.
 	// Beans provided by TokenServiceSpringConfig
 	// This allows Spring to use the proxied service
 	@Autowired 
@@ -51,7 +52,8 @@ public class SecuritySpringConfig  {
 		
 		logger.info(">SecuritySpringConfig");
 	}
-	
+
+	// TODO: Remove.
     @Bean
     public AuthenticationProvider authenticationProvider() {
     	WebadeOauth2AuthenticationProvider result;
@@ -61,6 +63,7 @@ public class SecuritySpringConfig  {
     	return result;
     }
 
+    // TODO: Possibly remove. Seems to just be specifying basic auth, except with a custom realm name. Does that matter?
 	@Bean
 	AuthenticationEntryPoint authenticationEntryPoint() {
 		BasicAuthenticationEntryPoint result;
@@ -71,7 +74,8 @@ public class SecuritySpringConfig  {
 		return result;
 	}
 
-	
+
+	// TODO: Remove. This is used to specify WebADE as the auth provider.
 	@Bean
 	public AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver() {
 		AuthenticationManagerResolver<HttpServletRequest> result;
@@ -93,6 +97,7 @@ public class SecuritySpringConfig  {
 		return result;
 	}
 
+	// TODO: I'm not sure what this is needed for? The same url patterns are excluded in filterChain()?
 	@Bean
 	  public WebSecurityCustomizer webSecurityCustomizer() {
 		return (web)-> web.ignoring().requestMatchers(
@@ -100,24 +105,26 @@ public class SecuritySpringConfig  {
 	        new AntPathRequestMatcher("/openapi.*", HttpMethod.GET.name()),
 	        new AntPathRequestMatcher("/checkHealth", HttpMethod.OPTIONS.name()),
 	        new AntPathRequestMatcher("/checkHealth", HttpMethod.GET.name()),
-    		new AntPathRequestMatcher("/checkToken", HttpMethod.OPTIONS.name()),
+
+	        // TODO: Possibly remove.
+	        new AntPathRequestMatcher("/checkToken", HttpMethod.OPTIONS.name()),
 	        new AntPathRequestMatcher("/checkToken", HttpMethod.GET.name())
 	        );		
 	  }
 	
 	  @Bean
 	  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.csrf(csrf -> csrf.disable())
-		  .cors(cors -> cors.disable())
-	      .oauth2ResourceServer(oauth2 -> oauth2.authenticationManagerResolver(authenticationManagerResolver()) )
-	      .httpBasic(Customizer.withDefaults())
+		http.csrf(csrf -> csrf.disable())   // TODO: Why is this disabled? Should we re-enable it?
+		  .cors(cors -> cors.disable())     // TODO: Why is this disabled? Should we re-enable it?
+	      .oauth2ResourceServer(oauth2 -> oauth2.authenticationManagerResolver(authenticationManagerResolver()) )  // This same method will be used for KeyCloak
+	      .httpBasic(Customizer.withDefaults())  // The realm name can be specified here if needed.
 	      .authorizeHttpRequests(authorize -> authorize
 	              .requestMatchers(HttpMethod.OPTIONS, "/openapi.*", "/checkHealth").permitAll()
 	              .requestMatchers(HttpMethod.GET, "/openapi.*", "/checkHealth").permitAll()
-	              .requestMatchers(HttpMethod.GET, "/checkToken").permitAll()
-	              .requestMatchers("/**").hasAuthority("CIRRAS_CLAIMS.GET_TOP_LEVEL")
+	              .requestMatchers(HttpMethod.GET, "/checkToken").permitAll()   // TODO: Remove?
+	              .requestMatchers("/**").hasAuthority("CIRRAS_CLAIMS.GET_TOP_LEVEL")   // TODO: The hasAuthority() call may need to be changed.
 	              .anyRequest().denyAll()
-	      ).exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint()) );		
+	      ).exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint()) );	// TODO: Might not need this anymore.
 		return http.build();
 	  }	
 

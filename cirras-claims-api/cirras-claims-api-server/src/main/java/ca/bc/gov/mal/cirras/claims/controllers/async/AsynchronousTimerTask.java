@@ -116,6 +116,9 @@ public abstract class AsynchronousTimerTask extends TimerTask {
 		
 	}
 
+	// TODO: This might be fine as is, except that WebAdeAuthentication needs to be replaced with something like PitUser.
+	// Although maybe we need to question whether this auth check is really warranted? Because it will hit KeyCloak pretty 
+	// often, like once a minute.
 	protected WebAdeAuthentication getWebAdeAuthentication() {
 		WebAdeAuthentication result = null;
 		

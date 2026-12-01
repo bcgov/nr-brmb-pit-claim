@@ -35,7 +35,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class CheckTokenController extends BaseEndpointsImpl  {
 	
 	private static final Logger logger = LoggerFactory.getLogger(CheckTokenController.class);
-	
+
+	// TODO: Remove?
 	@Autowired 
 	private TokenService tokenService; 
 	
@@ -49,7 +50,7 @@ public class CheckTokenController extends BaseEndpointsImpl  {
 		@Parameter(name = HeaderConstants.AUTHORIZATION_HEADER, description = HeaderConstants.AUTHORIZATION_HEADER_DESCRIPTION, required = false, schema = @Schema(implementation = String.class), in = ParameterIn.HEADER) 
 	})
 	@ApiResponses(value = {
-		@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = CheckedToken.class))),
+		@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = CheckedToken.class))),  // TODO: Change return type?
 		@ApiResponse(responseCode = "401", description = "Unauthorized"),
 		@ApiResponse(responseCode = "404", description = "Not Found"),
 		@ApiResponse(responseCode = "500", description = "Internal Server Error", content = @Content(schema = @Schema(implementation = MessageListRsrc.class))) })
@@ -62,21 +63,27 @@ public class CheckTokenController extends BaseEndpointsImpl  {
         
         try {
 	        HttpServletRequest request = HttpServletRequestHolder.getHttpServletRequest();
-	       
+
+	        // TODO: Change return type? Should this return the access_token?
 	        CheckedToken result = null;
 	        String authorizationHeader = request.getHeader("Authorization");
 
+	        // TODO: If the auth exception for this endpoint is removed from SpringSecurityConfig, then a 401 would be returned automatically and would not need to be done here.
+	        // However, I think that would also request that the client submit credentials for Basic auth, which is probably not what we want.
             if (authorizationHeader == null) {
             	logger.debug("checkTokenUI ->  authorizationHeader is null");
             	response = Response.status(Status.UNAUTHORIZED).build();
             	
             } else {
+            	// TODO: Either have the token validated by SecuritySpringConfig, or change this call to do the same.
                 result = tokenService.checkToken(authorizationHeader.replace("Bearer ", ""));
                 logger.debug("checkTokenUI -> result : " + result);
                 response = Response.ok(result).build();
             }
         } catch (Throwable t) {
 
+        	// TODO: This might be a bug. If the client passes an auth header, but one that is expired or otherwise not valid, then the endpoint seems to return a 500 error when it 
+        	// should be 401. Maybe depends on how exactly the frontend is using this endpoint?
         	response = getInternalServerErrorResponse(t);
             logger.error(" ### checkToken -> Error while checking for valid authorization token", t);
         }

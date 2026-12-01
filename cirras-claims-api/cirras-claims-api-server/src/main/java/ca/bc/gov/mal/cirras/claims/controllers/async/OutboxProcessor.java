@@ -130,8 +130,10 @@ public abstract class OutboxProcessor {
 		return OUTBOX_POLLING_MAX_ITERATIONS_KEY;
 	}
 	
+	// TODO
 	abstract protected List<? extends BaseOutbox> getNextOutboxes(int maxRecords, WebAdeAuthentication authentication, CirrasClaimsOutboxService cirrasClaimsOutboxService) throws ServiceException;
 
+	// TODO
 	abstract protected void processOutbox(BaseOutbox outbox, boolean doPublishEvent, WebAdeAuthentication authentication, CirrasClaimsOutboxService cirrasClaimsOutboxService) throws ServiceException;
 
 	abstract protected Logger getLogger();
