@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit} from "@angular/core";
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, inject } from "@angular/core";
 import {UpdateService} from "../../services/update.service";
 import { Router, RouterOutlet } from "@angular/router";
 import {Store} from "@ngrx/store";
@@ -12,8 +12,11 @@ import { ROUTE_SCOPES } from "../../../../src/app/utils/scopes";
 import { MatDialog } from "@angular/material/dialog";
 import { SecurityUtilService } from "../../../../src/app/services/security-util.service";
 import { NgTemplateOutlet } from "@angular/common";
-import { AppConfigService, TokenService } from "@bcgov/pit-common-core-lib";
+// import { AppConfigService, TokenService } from "@bcgov/pit-common-core-lib";
 import { PitApplicationConfiguration, PitApplicationModule, PitApplicationState, PitDevice, RouterLink } from "@bcgov/pit-common-application-lib"; 
+import { AppConfigService } from "src/lib/services/app-config.service";
+import { TokenService } from "src/lib/services/token.service";
+import { ResourcesAuthGuard } from "src/app/services/util/ResourcesAuthGuard";
 
 const DEVICE: PitDevice = 'desktop';
 
@@ -45,6 +48,8 @@ export class AppComponent implements OnInit {
 
     appConfigSubscription: Subscription;
     tokenSubscription: Subscription;
+
+    private authService = inject(ResourcesAuthGuard);
 
     constructor(private updateService: UpdateService,
         private router: Router, private store: Store<RootState>,
@@ -132,6 +137,7 @@ export class AppComponent implements OnInit {
             this.initMainNavItems();
         } );
 
+        this.authService.restoreRoute();
         //window[ 'SPLASH_SCREEN' ].remove();
     }
 
