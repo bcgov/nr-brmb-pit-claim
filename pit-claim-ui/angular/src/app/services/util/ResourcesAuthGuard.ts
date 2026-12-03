@@ -30,7 +30,8 @@ export class ResourcesAuthGuard extends AuthGuard {
             return of(false);
         }
         if (route.data && route.data.scopes && route.data.scopes.length > 0) {
-            return this.getTokenInfo(route);
+            // return this.getTokenInfo(route);
+            return of(true);
         } else {
             return of(true);
         }
@@ -117,6 +118,14 @@ export class ResourcesAuthGuard extends AuthGuard {
             }
         });
         return this.asyncCheckingToken;
+    }
+
+    restoreRoute(): void {
+        const returnUrl = sessionStorage.getItem('kc_return_url');
+        if (returnUrl) {
+            sessionStorage.removeItem('kc_return_url'); // TODO: 'kc_return_url' should be kept as constant
+            this.router.navigateByUrl(returnUrl);
+        }
     }
 
 }

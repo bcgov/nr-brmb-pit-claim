@@ -13,6 +13,15 @@ import { AppConfigService } from "src/lib/services/app-config.service";
 import { TokenService } from "src/lib/services/token.service";
 
 export function appInitFn(injector: Injector): () => Promise<void> {
+
+    // Keeps track of the redirect link path before Keycloak authentication. 
+    // This is used to restore the route after Keycloak authentication.
+    const currentPath = window.location.pathname + window.location.search;
+    if (currentPath && currentPath !== '/' && !sessionStorage.getItem('kc_return_url')) {
+        // Store the current path in sessionStorage
+        sessionStorage.setItem('kc_return_url', currentPath); // TODO: 'kc_return_url' should be kept as constant
+    }
+
   const appStateService = injector.get(ApplicationStateService);
   //initialize the app gutter space styling based on device resolution
   document.documentElement.style.setProperty("--cirras-claims-gutter-space", appStateService.getIsMobileResolution() ? "8px" : "16px");
@@ -23,7 +32,6 @@ export function appInitFn(injector: Injector): () => Promise<void> {
   return async (): Promise<void> => {
     await firstValueFrom(appConfigService.configEmitter);
     const authenticated = await tokenService.init();
-    debugger
     if (authenticated) {  
       console.log("User is authenticated");
       await getClaimsCodeTables(tokenService.getToken(), tokenService, injector).toPromise().then((result) => {
@@ -75,7 +83,6 @@ export function appInitFn(injector: Injector): () => Promise<void> {
 // }
 
 export function getClaimsCodeTables(token, tokenService: TokenService, injector: Injector): any {
-  debugger
     if (tokenService.doesUserHaveApplicationPermissions(["CIRRAS_CLAIMS.GET_TOP_LEVEL", "CIRRAS_CLAIMS.GET_CODE_TABLES"])) {
       let cirrasClaimsApiService = injector.get(CirrasClaimsAPIService);
       let requestId = `CIRRAS-CLAIMS${UUID.UUID().toUpperCase()}`.replace(/-/g, "");

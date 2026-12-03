@@ -24,26 +24,18 @@ export class TokenService {
     // }
 
     private keycloak = new Keycloak({
-
         url: 'https://dev.loginproxy.gov.bc.ca/auth',
-
         realm: 'standard',
-
         clientId: 'nr-brmb-pit-claim-ui-dev-prototype-6816'
-
     });
 	
   async init(): Promise<boolean> {
     return await this.keycloak.init({
-
       onLoad: 'login-required',
-
       flow: 'standard',
-
       pkceMethod: 'S256',
-
-      checkLoginIframe: false
-
+      checkLoginIframe: false,
+      redirectUri: window.location.origin + '/' 
     });
   }
 
@@ -59,6 +51,15 @@ export class TokenService {
      * Parse and set the token if the access token is present,
      * otherwise initiate implicit flow.
      */
+    // public checkForToken(redirectUri?: string) {
+        
+    //     debugger
+    //     if (!this.keycloak.authenticated) {
+    //         this.keycloak.login();
+    //     }
+
+    // }
+
     public checkForToken(redirectUri?: string, lazyAuth?: boolean, allowLocalExpiredToken?: boolean) {
         // console.log('checkForToken >> redirect uri: ', redirectUri);
         let hash = window.location.hash;
@@ -77,6 +78,7 @@ export class TokenService {
             this.initImplicitFlow(redirectUri);
         }
     }
+
 
     public isTokenExpired() {
         let now = new Date()
@@ -292,7 +294,7 @@ export class TokenService {
         const parsedToken = this.keycloak.tokenParsed;
         const clientRoles = parsedToken?.client_roles;
 
-        return !!scopes
+        return !!scopes && !!clientRoles 
             && Array.isArray(clientRoles)
             && scopes.every(scope => clientRoles.includes(scope));
     }
