@@ -131,7 +131,7 @@ public class AsynchronousProcessesSpringConfig {
 		
 		result = new AsyncMasterTask(asyncProcessProperties());
 		result.setUsernamePasswordAuthenticationToken(usernamePasswordAuthenticationToken());
-		result.setAuthenticationProvider(securitySpringConfig.authenticationProvider());  // TODO
+//		result.setAuthenticationProvider(securitySpringConfig.authenticationProvider());  // TODO
 		result.setFailOverService(failOverService);
 
 		return result;
@@ -144,7 +144,7 @@ public class AsynchronousProcessesSpringConfig {
 		
 		result = new FetchOutboxTask(asyncProcessProperties());
 		result.setUsernamePasswordAuthenticationToken(usernamePasswordAuthenticationToken());
-		result.setAuthenticationProvider(securitySpringConfig.authenticationProvider());  // TODO
+//		result.setAuthenticationProvider(securitySpringConfig.authenticationProvider());  // TODO
 		result.setCirrasClaimsOutboxService(cirrasClaimsOutboxService);
 		
 		return result;

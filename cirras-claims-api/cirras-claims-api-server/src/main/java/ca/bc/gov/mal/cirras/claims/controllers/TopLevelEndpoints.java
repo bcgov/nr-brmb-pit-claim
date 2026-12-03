@@ -76,7 +76,7 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 					.toString();
 			
 			result.getLinks().add(new RelLink(ResourceTypes.CHECK_TOKEN, selfURI, HttpMethod.GET));
-			
+/*			
 			if (hasAuthority(Scopes.SEARCH_CLAIMS)) {
 				selfURI = ClaimRsrcFactory.getClaimListSelfUri(null, null, null, null, null, null, null, baseUri);
 				result.getLinks().add(new RelLink(ResourceTypes.CLAIM_LIST, selfURI, HttpMethod.GET));
@@ -138,7 +138,7 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 				//delete
 				result.getLinks().add(new RelLink(ResourceTypes.DELETE_SYNC_DOP_YIELD_CONTRACT_SIMPLE, selfURI, HttpMethod.DELETE));
 			}
-				
+*/				
 			result.setETag(getEtag(result));
 
 			GenericEntity<EndpointsRsrc> entity = new GenericEntity<EndpointsRsrc>(result) {

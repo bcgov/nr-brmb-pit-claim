@@ -31,8 +31,35 @@ public class ClaimListEndpointTest extends EndpointsTest {
 		Scopes.GET_CALCULATION,
 		Scopes.CREATE_CALCULATION
 	};
-	
 
+	@Test
+	public void testServer() throws InterruptedException {
+
+		synchronized (this) { 
+			this.wait(1*60*1000);  // 1 minute.
+		}
+		
+	}
+
+	@Test
+	public void testTopLevelEndpoints() throws CirrasClaimServiceException, Oauth2ClientException {
+		logger.debug("<testTopLevelEndpoints");
+		
+		if(skipTests) {
+			logger.warn("Skipping tests");
+			return;
+		}
+		
+		CirrasClaimService service = getServiceUsingKeyCloakAccessToken();
+		
+		EndpointsRsrc topLevelEndpoints = service.getTopLevelEndpoints();
+		Assert.assertNotNull(topLevelEndpoints);
+		Assert.assertEquals("2.6.0-SNAPSHOT", topLevelEndpoints.getReleaseVersion());
+		
+		logger.debug(">testTopLevelEndpoints");
+	}
+	
+	
 	@Test
 	public void testSearchClaims() throws CirrasClaimServiceException, Oauth2ClientException {
 		logger.debug("<testSearchClaims");

@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Properties;
 import java.util.Random;
 import java.util.UUID;
 
@@ -56,6 +57,8 @@ public abstract class EndpointsTest {
 
 	protected static TokenServiceStub tokenService;
 	
+	protected static String keyCloakAccessToken = null;
+	
 	@BeforeClass
 	public static void startServer() throws Exception {
 		logger.debug("<startServer");
@@ -95,6 +98,9 @@ public abstract class EndpointsTest {
 			swappableTokenService.swap(tokenService);
 		}
 
+		Properties appProps = webApplicationContext.getBean("applicationProperties", Properties.class);
+		keyCloakAccessToken = appProps.getProperty("KEYCLOAK_TEST_ACCESS_TOKEN");
+		
 		if ( enableAsyncProcs )
 		{
 			logger.warn("Asynchronous Processes are enabled.");
@@ -134,6 +140,13 @@ public abstract class EndpointsTest {
 		return service;
 	}
 	
+	protected CirrasClaimService getServiceUsingKeyCloakAccessToken() throws Oauth2ClientException {
+		logger.debug("Creating service with test access token: " + keyCloakAccessToken);
+		
+		CirrasClaimService service = new CirrasClaimService("Bearer " + keyCloakAccessToken);
+		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
+		return service;
+	}
 	
 	/**
 	 * Reviews list of messages and determines if the expected set exists.
