@@ -30,46 +30,46 @@ export class ResourcesAuthGuard extends AuthGuard {
             return of(false);
         }
         if (route.data && route.data.scopes && route.data.scopes.length > 0) {
-            // return this.getTokenInfo(route);
-            return of(true);
+            return this.getTokenInfo(route);
+            // return of(true);
         } else {
             return of(true);
         }
     }
 
     getTokenInfo(route) {
-        if (!this.tokenService.getTokenDetails()) {
-            if (this.asyncCheckingToken) {
-                return this.asyncCheckingToken;
-            }
-            let redirectUri = this.appConfigService.getConfig().application.baseUrl;
-            let path = route.routeConfig.path;
-            let pathWithParamSubs = path;
-            let queryParamStr = "?";
-            if (route.params) {
-                Object.keys(route.params).forEach(paramKey => {
-                    pathWithParamSubs = pathWithParamSubs.replace(":" + paramKey, route.params[paramKey]);
-                });
-            }
-            redirectUri = redirectUri.concat(pathWithParamSubs);
-            if (route.queryParams) {
-                Object.keys(route.queryParams).forEach(paramKey => {
-                    queryParamStr += paramKey + "=" + route.queryParams[paramKey] + "&";
-                });
-                queryParamStr = queryParamStr.substr(0, queryParamStr.length - 1);
-                redirectUri = redirectUri.concat(queryParamStr);
-            }
-            return this.checkForToken(redirectUri, route).pipe(mergeMap((result) => {
-                this.asyncCheckingToken = undefined;
-                if (!result) {
-                    this.redirectToErrorPage();
-                    return of(result);
-                } else {
-                    return of(result);
-                }
-            }));
-
-        } else if (this.canAccessRoute(route.data.scopes, this.tokenService)) {
+        // if (!this.tokenService.getTokenDetails()) {
+        //     if (this.asyncCheckingToken) {
+        //         return this.asyncCheckingToken;
+        //     }
+        //     let redirectUri = this.appConfigService.getConfig().application.baseUrl;
+        //     let path = route.routeConfig.path;
+        //     let pathWithParamSubs = path;
+        //     let queryParamStr = "?";
+        //     if (route.params) {
+        //         Object.keys(route.params).forEach(paramKey => {
+        //             pathWithParamSubs = pathWithParamSubs.replace(":" + paramKey, route.params[paramKey]);
+        //         });
+        //     }
+        //     redirectUri = redirectUri.concat(pathWithParamSubs);
+        //     if (route.queryParams) {
+        //         Object.keys(route.queryParams).forEach(paramKey => {
+        //             queryParamStr += paramKey + "=" + route.queryParams[paramKey] + "&";
+        //         });
+        //         queryParamStr = queryParamStr.substr(0, queryParamStr.length - 1);
+        //         redirectUri = redirectUri.concat(queryParamStr);
+        //     }
+        //     return this.checkForToken(redirectUri, route).pipe(mergeMap((result) => {
+        //         this.asyncCheckingToken = undefined;
+        //         if (!result) {
+        //             this.redirectToErrorPage();
+        //             return of(result);
+        //         } else {
+        //             return of(result);
+        //         }
+        //     }));
+        // } else 
+        if (this.canAccessRoute(route.data.scopes, this.tokenService)) {
             return of(true);
         } else {
             this.redirectToErrorPage();
@@ -77,16 +77,10 @@ export class ResourcesAuthGuard extends AuthGuard {
     }
 
 
-    canAccessRoute(scopes: string[][], tokenService: TokenService): boolean {
-        if (this.tokenService.getTokenDetails()) {
-            if (!scopes || scopes.length == 0) {
+    canAccessRoute(scopes: string[], tokenService: TokenService): boolean {
+        if (this.tokenService.getToken()) {
+            if (this.tokenService.doesUserHaveApplicationPermissions(scopes)) {
                 return true;
-            }
-
-            for (let i = 0; i < scopes.length; i++) {
-                if (this.tokenService.doesUserHaveApplicationPermissions(scopes[i])) {
-                    return true;
-                }
             }
         }
         return false;

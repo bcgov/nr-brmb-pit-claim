@@ -110,12 +110,18 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
         } else if (response.status === 504) {
             return this.createErrorHandlingInstructions(null, null, "No Connectivity. Please try again when you have reconnected.");
         } else if (response.status === 500) {
+            debugger
             //return this.createErrorHandlingInstructions(null, null, requestId ? `Server Error (500). RequestId: ${requestId}` : "Server Error (500)");
             //Show a different message if the error is No verfied yield found
-            if(response.error.messages[0].message.indexOf('No verified yield found') >= 0){
+            if(response.error.messages && response.error.messages[0].message.indexOf('No verified yield found') >= 0){
                 return null;
             }
-            return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+
+            if (response.error && response.error.messages && response.error.messages.length > 0) {
+                return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+            } else {
+                return this.createErrorHandlingInstructions(null, null, `Server Error (500): : ${response.error}`);
+            }
         } else if (response.status >= 501) {
             return this.createErrorHandlingInstructions(null, null, `Server Error (${response.status}).`);
         } else if (response.status == 401) {

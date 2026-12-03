@@ -33,16 +33,22 @@ export function appInitFn(injector: Injector): () => Promise<void> {
     await firstValueFrom(appConfigService.configEmitter);
     const authenticated = await tokenService.init();
     if (authenticated) {  
+
+      // debugger
       console.log("User is authenticated");
-      await getClaimsCodeTables(tokenService.getToken(), tokenService, injector).toPromise().then((result) => {
-        if (result instanceof HttpErrorResponse) {
-            console.log("Failed to initialize app", result);
-            return Promise.reject();
-        } else {
-            populateClaimsCodeTableCache(result.codeTableList);
-            console.log(CODE_TABLE_CACHE);  
-        }
-      });
+
+      // TODO: uncoment once the code table API is available in the backend
+    //   await getClaimsCodeTables(tokenService.getToken(), tokenService, injector).toPromise().then((result) => {
+        
+    //     debugger
+    //     if (result[0] instanceof HttpErrorResponse) {
+    //         console.log("Failed to initialize app", result);
+    //         return Promise.reject();
+    //     } else {
+    //         populateClaimsCodeTableCache(result[0].codeTableList);
+    //         console.log(CODE_TABLE_CACHE);  
+    //     }
+    //   });
     } else {
       console.log("User is not authenticated");
       // potentially show authentication error message to user here
@@ -94,7 +100,8 @@ export function getClaimsCodeTables(token, tokenService: TokenService, injector:
           `Bearer ${token}`,
           moment().format(DATE_FORMATS.API_DATE),
           undefined,
-      ).pipe(
+      )
+      .pipe(
           map(result => result),
           catchError(err => of(err))
       );
