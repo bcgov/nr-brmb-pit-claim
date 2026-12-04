@@ -31,7 +31,6 @@ export class ResourcesAuthGuard extends AuthGuard {
         }
         if (route.data && route.data.scopes && route.data.scopes.length > 0) {
             return this.getTokenInfo(route);
-            // return of(true);
         } else {
             return of(true);
         }
@@ -69,7 +68,7 @@ export class ResourcesAuthGuard extends AuthGuard {
         //         }
         //     }));
         // } else 
-        if (this.canAccessRoute(route.data.scopes, this.tokenService)) {
+            if (this.canAccessRoute(route.data.scopes)) {
             return of(true);
         } else {
             this.redirectToErrorPage();
@@ -77,7 +76,7 @@ export class ResourcesAuthGuard extends AuthGuard {
     }
 
 
-    canAccessRoute(scopes: string[], tokenService: TokenService): boolean {
+    canAccessRoute(scopes: string[]): boolean {
         if (this.tokenService.getToken()) {
             if (this.tokenService.doesUserHaveApplicationPermissions(scopes)) {
                 return true;
@@ -103,7 +102,7 @@ export class ResourcesAuthGuard extends AuthGuard {
         this.tokenService.checkForToken(redirectUri);
 
         this.tokenService.authTokenEmitter.subscribe(() => {
-            if (!this.canAccessRoute(route.data.scopes, this.tokenService)) {
+            if (!this.canAccessRoute(route.data.scopes)) { //, this.tokenService
                 this.asyncCheckingToken.next(false);
                 this.asyncCheckingToken.complete();
             } else {

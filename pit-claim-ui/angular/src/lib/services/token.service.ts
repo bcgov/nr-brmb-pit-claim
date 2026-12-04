@@ -43,6 +43,34 @@ export class TokenService {
         return this.keycloak.token;
     }
 
+    public isTokenValid(): boolean {
+        const accessToken = this.keycloak.token;
+        const parsedToken = this.keycloak.tokenParsed;
+        const clockSkewSeconds = 5;
+
+        if (!accessToken || !parsedToken) {
+            return false;
+        }
+
+        const audience = parsedToken.aud;
+        const hasExpectedAudience = Array.isArray(audience)
+            ? audience.includes('nr-brmb-pit-claim-ui-dev-prototype-6816')
+            : audience === 'nr-brmb-pit-claim-ui-dev-prototype-6816';
+        const now = Date.now() / 1000;
+
+        // TODO: replace strings with env variables
+        return parsedToken.iss === 'https://dev.loginproxy.gov.bc.ca/auth/realms/standard'
+            && hasExpectedAudience
+            && parsedToken.typ === 'Bearer'
+            && typeof parsedToken.exp === 'number'
+            && Number.isFinite(parsedToken.exp)
+            && parsedToken.exp > now - clockSkewSeconds
+            && (parsedToken.nbf === undefined
+                || (typeof parsedToken.nbf === 'number'
+                    && Number.isFinite(parsedToken.nbf)
+                    && parsedToken.nbf <= now + clockSkewSeconds));
+    }
+
 
     /////////////////////////////////////
 
