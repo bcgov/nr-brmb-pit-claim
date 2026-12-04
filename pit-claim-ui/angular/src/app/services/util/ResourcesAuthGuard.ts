@@ -68,7 +68,22 @@ export class ResourcesAuthGuard extends AuthGuard {
         //         }
         //     }));
         // } else 
-            if (this.canAccessRoute(route.data.scopes)) {
+
+        if (!this.tokenService.isAuthenticated() || !this.tokenService.isTokenValid()){ 
+            // TODO save the redirect url in session storage so that we can redirect to the same page after login
+            // await this.tokenService.login();
+            this.tokenService.ensureAuthenticated().then((authenticated) => {
+                if (authenticated) {
+                    
+                    // TODO: this.restoreRoute();
+                    return of(true);
+                }else {
+                    return of(false);
+                }
+            });
+
+            // retreive the redirect url from session storage and redirect to that page after login
+        } else if (this.canAccessRoute(route.data.scopes)) {
             return of(true);
         } else {
             this.redirectToErrorPage();
@@ -120,5 +135,7 @@ export class ResourcesAuthGuard extends AuthGuard {
             this.router.navigateByUrl(returnUrl);
         }
     }
+
+
 
 }

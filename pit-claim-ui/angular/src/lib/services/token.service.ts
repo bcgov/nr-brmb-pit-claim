@@ -71,6 +71,23 @@ export class TokenService {
                     && parsedToken.nbf <= now + clockSkewSeconds));
     }
 
+    public async ensureAuthenticated(): Promise<boolean> {
+        if (this.keycloak.authenticated && this.isTokenValid()) {
+            return true;
+        }
+
+        await this.keycloak.login();
+        return false;
+    }
+
+    public isAuthenticated(): boolean {
+        return this.keycloak.authenticated ?? false;
+    }
+
+    async login(): Promise<void> {
+        await this.keycloak.login();
+    }
+
 
     /////////////////////////////////////
 
