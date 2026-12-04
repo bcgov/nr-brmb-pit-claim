@@ -103,6 +103,7 @@ public class SecuritySpringConfig  {
 //		return result;
 //	}
 
+	// TODO: This seems to validate the following claims: iss, cnf, exp, nbf. Need to add (at least) aud.
 	@Bean
 	public JwtDecoder jwtDecoder() {
 	    return JwtDecoders.fromIssuerLocation(keycloakIssuerUrl);

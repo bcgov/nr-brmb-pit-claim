@@ -1,6 +1,9 @@
 package ca.bc.gov.mal.cirras.claims.controllers;
 
 import java.net.URI;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HttpMethod;
@@ -12,6 +15,10 @@ import jakarta.ws.rs.core.Response;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 
 import ca.bc.gov.mal.cirras.claims.controllers.scopes.Scopes;
 import ca.bc.gov.mal.cirras.claims.data.resources.EndpointsRsrc;
@@ -58,6 +65,135 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 	public Response getTopLevel() {
 		Response response = null;
 
+		//TODO
+		JwtAuthenticationToken jwtAuth = (JwtAuthenticationToken)getAuthentication();
+
+		Collection<GrantedAuthority> grantedAuths = jwtAuth.getAuthorities();
+		StringBuilder grantedAuthsStr = new StringBuilder();
+		if ( !grantedAuths.isEmpty() ) {
+			for ( GrantedAuthority ga : grantedAuths ) {
+				grantedAuthsStr.append(ga.getAuthority())
+				               .append(",");				
+			}
+			grantedAuthsStr.deleteCharAt(grantedAuthsStr.length()-1);
+		}
+
+		//Docs suggest this should be empty, but it isn't.
+		Jwt creds = (Jwt)jwtAuth.getCredentials();
+
+		WebAuthenticationDetails authDetails = (WebAuthenticationDetails)jwtAuth.getDetails();
+		
+		Jwt jwt = (Jwt)jwtAuth.getPrincipal();
+
+		List<String> audList = jwt.getAudience();
+		StringBuilder audStr = new StringBuilder();
+		if ( !audList.isEmpty() ) {
+			for ( String aud : audList ) {
+				audStr.append(aud)
+				       .append(",");				
+			}
+			audStr.deleteCharAt(audStr.length()-1);
+		}
+
+		Map<String, Object> claimsMap = jwt.getClaims();
+		StringBuilder claimsStr = new StringBuilder();
+		if ( !claimsMap.isEmpty() ) {
+			for ( Map.Entry<String, Object> claimEntry : claimsMap.entrySet() ) {
+				claimsStr.append("Key: " + claimEntry.getKey())
+				         .append("Value: " + claimEntry.getValue())
+				         .append(",");				
+			}
+			claimsStr.deleteCharAt(claimsStr.length()-1);
+		}
+
+		Map<String, Object> headersMap = jwt.getHeaders();
+		StringBuilder headersStr = new StringBuilder();
+		if ( !headersMap.isEmpty() ) {
+			for ( Map.Entry<String, Object> headerEntry : headersMap.entrySet() ) {
+				headersStr.append("Key: " + headerEntry.getKey())
+				         .append("Value: " + headerEntry.getValue())
+				         .append(",");				
+			}
+			headersStr.deleteCharAt(headersStr.length()-1);
+		}
+		
+		StringBuilder jwtStr = new StringBuilder();
+		jwtStr.append("jti: ")
+		      .append(jwt.getId())
+			  .append("\n")
+			  .append("sub: ")
+			  .append(jwt.getSubject())
+			  .append("\n")
+			  .append("exp: ")
+			  .append(jwt.getExpiresAt())
+			  .append("\n")
+			  .append("iat: ")
+			  .append(jwt.getIssuedAt())
+			  .append("\n")
+			  .append("iss: ")
+			  .append(jwt.getIssuer())
+			  .append("\n")
+			  .append("nbf: ")
+			  .append(jwt.getNotBefore())
+			  .append("\n")
+			  .append("aud: ")
+			  .append(audStr)
+			  .append("\n")
+			  .append("all claims: ")
+			  .append(claimsStr)
+			  .append("\n")
+			  .append("headers: ")
+			  .append(headersStr)
+		;
+
+		boolean isCredsSameAsPrincipal = (jwtAuth.getCredentials() == jwtAuth.getPrincipal());
+		boolean isTokenSameAsPrincipal = (jwtAuth.getPrincipal() == jwtAuth.getToken());
+
+		Map<String, Object> attrMap = jwtAuth.getTokenAttributes();
+		StringBuilder attrStr = new StringBuilder();
+		if ( !attrMap.isEmpty() ) {
+			for ( Map.Entry<String, Object> attrEntry : attrMap.entrySet() ) {
+				attrStr.append("Key: " + attrEntry.getKey())
+				         .append("Value: " + attrEntry.getValue())
+				         .append(",");				
+			}
+			attrStr.deleteCharAt(attrStr.length()-1);
+		}
+		
+		
+		StringBuilder authDetailsStr = new StringBuilder();
+		authDetailsStr.append("Authentication dump: \n")
+		              .append("ToString: ")
+		              .append(jwtAuth.toString())
+					  .append("\n")
+		              .append("Name: ")
+		              .append(jwtAuth.getName())
+					  .append("\n")
+		              .append("IsAuthenticated: ")
+		              .append(jwtAuth.isAuthenticated())
+					  .append("\n")
+		              .append("Authorities: ")
+		              .append(grantedAuthsStr)
+					  .append("\n")
+		              .append("Is Credentials same as Principal: ")
+		              .append(isCredsSameAsPrincipal)
+					  .append("\n")
+		              .append("Details: ")
+		              .append(authDetails == null ? "empty" : authDetails)
+					  .append("\n")
+		              .append("Principal: ")
+		              .append(jwtStr)
+					  .append("\n")
+		              .append("Is Token same as Principal: ")
+		              .append(isTokenSameAsPrincipal)
+					  .append("\n")
+		              .append("Token Attributes: ")
+		              .append(attrStr)
+		;
+
+		logger.debug(authDetailsStr.toString());
+
+		
 		URI baseUri = this.getBaseUri();
 		
 		EndpointsRsrc result = new EndpointsRsrc();
@@ -76,6 +212,8 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 					.toString();
 			
 			result.getLinks().add(new RelLink(ResourceTypes.CHECK_TOKEN, selfURI, HttpMethod.GET));
+
+// TODO: Add back once roles are implemented for KeyCloak.
 /*			
 			if (hasAuthority(Scopes.SEARCH_CLAIMS)) {
 				selfURI = ClaimRsrcFactory.getClaimListSelfUri(null, null, null, null, null, null, null, baseUri);
