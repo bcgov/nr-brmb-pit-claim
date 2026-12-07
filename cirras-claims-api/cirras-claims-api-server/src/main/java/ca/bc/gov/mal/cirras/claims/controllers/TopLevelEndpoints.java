@@ -73,7 +73,7 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 		if ( !grantedAuths.isEmpty() ) {
 			for ( GrantedAuthority ga : grantedAuths ) {
 				grantedAuthsStr.append(ga.getAuthority())
-				               .append(",");				
+				               .append("|");				
 			}
 			grantedAuthsStr.deleteCharAt(grantedAuthsStr.length()-1);
 		}
@@ -144,6 +144,9 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 			  .append("\n")
 			  .append("headers: ")
 			  .append(headersStr)
+			  .append("\n")
+			  .append("client_roles type: ")
+			  .append(jwt.getClaim("client_roles").getClass().toString())
 		;
 
 		boolean isCredsSameAsPrincipal = (jwtAuth.getCredentials() == jwtAuth.getPrincipal());
