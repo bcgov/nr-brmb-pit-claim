@@ -190,11 +190,11 @@ public class SecuritySpringConfig  {
 	        new AntPathRequestMatcher("/openapi.*", HttpMethod.OPTIONS.name()),
 	        new AntPathRequestMatcher("/openapi.*", HttpMethod.GET.name()),
 	        new AntPathRequestMatcher("/checkHealth", HttpMethod.OPTIONS.name()),
-	        new AntPathRequestMatcher("/checkHealth", HttpMethod.GET.name()),
+	        new AntPathRequestMatcher("/checkHealth", HttpMethod.GET.name())
 
 	        // TODO: Possibly remove.
-	        new AntPathRequestMatcher("/checkToken", HttpMethod.OPTIONS.name()),
-	        new AntPathRequestMatcher("/checkToken", HttpMethod.GET.name())
+//	        new AntPathRequestMatcher("/checkToken", HttpMethod.OPTIONS.name()),
+//	        new AntPathRequestMatcher("/checkToken", HttpMethod.GET.name())
 	        );		
 	  }
 	
@@ -215,8 +215,7 @@ public class SecuritySpringConfig  {
 	              .requestMatchers(HttpMethod.OPTIONS, "/openapi.*", "/checkHealth").permitAll()
 	              .requestMatchers(HttpMethod.GET, "/openapi.*", "/checkHealth").permitAll()
 //	              .requestMatchers(HttpMethod.GET, "/checkToken").permitAll()   // TODO: Remove?
-	              .requestMatchers("/**").authenticated()  // TODO: Temporary until roles are implemented.
-//	              .requestMatchers("/**").hasAuthority("CIRRAS_CLAIMS.GET_TOP_LEVEL")   // TODO: Add back once roles are implemented.
+	              .requestMatchers("/**").hasAuthority("CIRRAS_CLAIMS.GET_TOP_LEVEL")
 	              .anyRequest().denyAll());
 //	      ).exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint()) );	// TODO: Might not need this anymore.
 

@@ -74,7 +74,7 @@ public class SyncClaimRelatedDataEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.updateSyncClaimRelatedData(
 					claim, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(200).build();
 		} catch (Throwable t) {

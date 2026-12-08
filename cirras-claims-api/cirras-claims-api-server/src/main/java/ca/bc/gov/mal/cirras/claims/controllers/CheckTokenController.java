@@ -58,11 +58,15 @@ public class CheckTokenController extends BaseEndpointsImpl  {
 	@Produces({ MediaType.APPLICATION_JSON })
 	public Response checkToken(){
         logger.debug("<checkToken endpoint in the api");	
-
-        Response response = null;
         
+        Response response = null;
+                
         try {
-	        HttpServletRequest request = HttpServletRequestHolder.getHttpServletRequest();
+            //TODO: Disable for now, probably remove later.
+        	response = Response.status(Status.INTERNAL_SERVER_ERROR).build();
+/*
+        	
+        	HttpServletRequest request = HttpServletRequestHolder.getHttpServletRequest();
 
 	        // TODO: Change return type? Should this return the access_token?
 	        CheckedToken result = null;
@@ -80,6 +84,7 @@ public class CheckTokenController extends BaseEndpointsImpl  {
                 logger.debug("checkTokenUI -> result : " + result);
                 response = Response.ok(result).build();
             }
+*/
         } catch (Throwable t) {
 
         	// TODO: This might be a bug. If the client passes an auth header, but one that is expired or otherwise not valid, then the endpoint seems to return a 500 error when it 

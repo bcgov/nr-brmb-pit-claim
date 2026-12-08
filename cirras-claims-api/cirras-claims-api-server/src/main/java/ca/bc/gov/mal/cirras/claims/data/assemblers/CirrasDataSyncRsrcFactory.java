@@ -10,6 +10,7 @@ import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriBuilder;
 
 import ca.bc.gov.mal.pit.common.rest.resource.RelLink;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.rest.endpoints.resource.factory.BaseResourceFactory;
 import ca.bc.gov.mal.pit.common.service.api.model.factory.FactoryContext;
 import ca.bc.gov.mal.pit.common.service.api.model.factory.FactoryException;
@@ -49,7 +50,7 @@ public class CirrasDataSyncRsrcFactory extends BaseResourceFactory {
 	public SyncClaim getSyncClaim(
 			ClaimDto dto, 
 			FactoryContext context, 
-			WebAdeAuthentication authentication
+			PitUser authentication
 		) throws FactoryException {
 		SyncClaimRsrc resource = new SyncClaimRsrc();
 		
@@ -582,7 +583,7 @@ public class CirrasDataSyncRsrcFactory extends BaseResourceFactory {
 	private static void setClaimDataLinks(
 			SyncClaimRsrc resource, 
 			URI baseUri, 
-			WebAdeAuthentication authentication) {
+			PitUser authentication) {
 			
 		if (authentication.hasAuthority(Scopes.UPDATE_SYNC_CLAIM)) {
 			String result = UriBuilder

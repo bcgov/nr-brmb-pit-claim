@@ -116,7 +116,7 @@ public class ClaimListEndpoint extends BaseEndpointsImpl {
 						toInteger(pageNumber), 
 						toInteger(pageRowCount), 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				GenericEntity<ClaimListRsrc> entity = new GenericEntity<ClaimListRsrc>(results) {
 					/* do nothing */

@@ -26,6 +26,7 @@ import ca.bc.gov.mal.cirras.claims.data.entities.ClaimCalculationDto;
 import ca.bc.gov.mal.cirras.claims.data.entities.ClaimCalculationGrainQuantityDetailDto;
 import ca.bc.gov.mal.cirras.claims.data.entities.ClaimCalculationGrainQuantityDto;
 import ca.bc.gov.mal.cirras.claims.data.entities.ClaimCalculationUserDto;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.persistence.dao.DaoException;
 import ca.bc.gov.mal.pit.common.persistence.dao.IntegrityConstraintViolatedDaoException;
 import ca.bc.gov.mal.pit.common.persistence.dao.NotFoundDaoException;
@@ -111,7 +112,7 @@ public class CirrasServiceHelper {
 	// If it does not exist, it is created. If Given Name or Family Name has changed, it is updated.
 	// If it cannot be determined, then returns null.
 	// TODO
-	public ClaimCalculationUserDto getClaimCalculationUserDto(WebAdeAuthentication authentication) throws ServiceException, NotFoundException {
+	public ClaimCalculationUserDto getClaimCalculationUserDto(PitUser authentication) throws ServiceException, NotFoundException {
 		logger.debug("<getClaimCalculationUserDto");
 			
 		ClaimCalculationUserDto dto = null;

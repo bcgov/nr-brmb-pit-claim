@@ -129,7 +129,7 @@ public class ClaimCalculationListEndpoint extends BaseEndpointsImpl {
 						toInteger(pageNumber), 
 						toInteger(pageRowCount), 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				GenericEntity<ClaimCalculationListRsrc> entity = new GenericEntity<ClaimCalculationListRsrc>(results) {
 					/* do nothing */
@@ -183,7 +183,7 @@ public class ClaimCalculationListEndpoint extends BaseEndpointsImpl {
 			ClaimCalculationRsrc result = (ClaimCalculationRsrc) cirrasClaimService.createClaimCalculation(
 					claim, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			URI createdUri = URI.create(result.getSelfLink());
 

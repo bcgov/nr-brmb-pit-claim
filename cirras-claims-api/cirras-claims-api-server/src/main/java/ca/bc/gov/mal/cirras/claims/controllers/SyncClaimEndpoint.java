@@ -81,7 +81,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					toInteger(colId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
 		} catch (NotFoundException e) {
@@ -131,7 +131,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.createSyncClaim(
 					claim, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
@@ -184,7 +184,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc currentSyncClaim = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					claim.getColId(),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentSyncClaim.getQuotedETag());
 
@@ -196,7 +196,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 				SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.updateSyncClaim(
 						claim, 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();
 				
@@ -257,7 +257,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc currentSyncClaim = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					toInteger(colId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentSyncClaim.getQuotedETag());
 
@@ -271,7 +271,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 				cirrasDataSyncService.deleteSyncClaim(
 						toInteger(colId), 
 						optimisticLock, 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				response = Response.status(204).build();
 			} else {

@@ -71,7 +71,7 @@ public class ClaimEndpoint extends BaseEndpointsImpl {
 			ClaimCalculationRsrc result = (ClaimCalculationRsrc) cirrasClaimService.getClaim(
 					claimNumber, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 

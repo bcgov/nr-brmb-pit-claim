@@ -80,7 +80,7 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeDopYieldContractSimple(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(204).build();
 		} catch (Throwable t) {
@@ -125,7 +125,7 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			SyncDopYieldContractSimpleRsrc result = (SyncDopYieldContractSimpleRsrc) cirrasDataSyncService.getSyncDopYieldContractSimple(
 					declaredYieldContractCommodityBerriesGuid,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
@@ -175,10 +175,10 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			SyncDopYieldContractSimpleRsrc resource = (SyncDopYieldContractSimpleRsrc) cirrasDataSyncService.getSyncDopYieldContractSimple(
 					declaredYieldContractCommodityBerriesGuid,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
-				cirrasDataSyncService.deleteSyncDopYieldContractSimple(declaredYieldContractCommodityBerriesGuid, getFactoryContext(), getWebAdeAuthentication());
+				cirrasDataSyncService.deleteSyncDopYieldContractSimple(declaredYieldContractCommodityBerriesGuid, getFactoryContext(), getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

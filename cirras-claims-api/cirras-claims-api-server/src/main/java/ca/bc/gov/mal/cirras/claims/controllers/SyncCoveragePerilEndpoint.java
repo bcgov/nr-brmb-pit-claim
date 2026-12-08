@@ -76,7 +76,7 @@ public class SyncCoveragePerilEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeCoveragePeril(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(200).build();
 		} catch (Throwable t) {
@@ -122,13 +122,13 @@ public class SyncCoveragePerilEndpoint extends BaseEndpointsImpl {
 			SyncCoveragePerilRsrc resource = (SyncCoveragePerilRsrc) cirrasDataSyncService.getSyncCoveragePeril(
 					toInteger(coveragePerilId), 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
 				cirrasDataSyncService.deleteSyncCoveragePeril(
 						toInteger(coveragePerilId), 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

@@ -76,7 +76,7 @@ public class SyncCodeEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeCode(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(200).build();
 		} catch (Throwable t) {
@@ -124,10 +124,10 @@ public class SyncCodeEndpoint extends BaseEndpointsImpl {
 					codeTableType,
 					uniqueKey,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
-				cirrasDataSyncService.deleteSyncCode(codeTableType, uniqueKey, getFactoryContext(), getWebAdeAuthentication());
+				cirrasDataSyncService.deleteSyncCode(codeTableType, uniqueKey, getFactoryContext(), getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

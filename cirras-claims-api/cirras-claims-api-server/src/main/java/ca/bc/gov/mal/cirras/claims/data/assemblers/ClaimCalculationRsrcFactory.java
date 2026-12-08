@@ -12,6 +12,7 @@ import java.util.Set;
 import jakarta.ws.rs.core.UriBuilder;
 
 import ca.bc.gov.mal.pit.common.rest.resource.RelLink;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.persistence.dao.DaoException;
 import ca.bc.gov.mal.pit.common.persistence.dto.PagedDtos;
 import ca.bc.gov.mal.pit.common.rest.endpoints.resource.factory.BaseResourceFactory;
@@ -66,7 +67,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 
 	// TODO
 	public ClaimCalculation getClaimCalculation(ClaimCalculationDto dto, Map<Integer, ClaimDto> quantityClaimMap, FactoryContext context,
-			WebAdeAuthentication authentication) throws FactoryException {
+			PitUser authentication) throws FactoryException {
 
 		ClaimCalculationRsrc resource = new ClaimCalculationRsrc();
 
@@ -167,7 +168,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 			Map<Integer, CropCommodityDto> quantityLinkedCropMap,
 			DeclaredYieldContractCommodityBerriesSyncDto dyccbsDto,
 			FactoryContext context, 
-			WebAdeAuthentication authentication) throws FactoryException {
+			PitUser authentication) throws FactoryException {
 
 		ClaimCalculationRsrc resource = new ClaimCalculationRsrc();
 
@@ -953,7 +954,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 	
 	
 	public ClaimCalculation getCalculationFromCalculation(ClaimCalculation claimCalculation, FactoryContext context,
-			WebAdeAuthentication authentication) throws FactoryException {
+			PitUser authentication) throws FactoryException {
 		ClaimCalculationRsrc resource = new ClaimCalculationRsrc();
 
 		// Copy from claimCalculation.
@@ -1338,7 +1339,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 	public ClaimCalculationList<? extends ClaimCalculation> getClaimCalculationList(PagedDtos<ClaimCalculationDto> dtos,
 			Integer claimNumber, String policyNumber, Integer cropYear, String calculationStatusCode,
 			String createClaimCalcUserGuid, String updateClaimCalcUserGuid, Integer insurancePlanId, String sortColumn,
-			String sortDirection, Integer pageRowCount, FactoryContext context, WebAdeAuthentication authentication)
+			String sortDirection, Integer pageRowCount, FactoryContext context, PitUser authentication)
 			throws FactoryException, DaoException {
 		URI baseUri = getBaseURI(context);
 
@@ -2178,7 +2179,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 	private static void setLinks(ClaimCalculationListRsrc resource, Integer claimNumber, String policyNumber,
 			Integer cropYear, String calculationStatusCode, String createClaimCalcUserGuid,
 			String updateClaimCalcUserGuid, String sortColumn, String sortDirection, int pageNumber, int pageRowCount,
-			int totalRowCount, URI baseUri, WebAdeAuthentication authentication) {
+			int totalRowCount, URI baseUri, PitUser authentication) {
 
 		// if (authentication.hasAuthority(Scopes.CREATE_CALCULATION)) {
 		String result = UriBuilder.fromUri(baseUri).path(ClaimCalculationListEndpoint.class).build().toString();
@@ -2202,7 +2203,7 @@ public class ClaimCalculationRsrcFactory extends BaseResourceFactory {
 
 	// TODO
 	private static void setLinks(String claimCalculationGuid, ClaimCalculationRsrc resource, URI baseUri,
-			WebAdeAuthentication authentication) {
+			PitUser authentication) {
 
 		// if (authentication.hasAuthority(Scopes.UPDATE_CALCULATION)) {
 		String result = UriBuilder.fromUri(baseUri).path(ClaimCalculationEndpoint.class).build(claimCalculationGuid)

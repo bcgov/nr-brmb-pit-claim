@@ -85,7 +85,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 					claimCalculationGuid,
 					toBoolean(doRefreshManualClaimData),
 					getFactoryContext(), 
-					getWebAdeAuthentication());  // TODO: Replace with something like getPitUser().
+					getPitUser());  // TODO: Replace with something like getPitUser().
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
 		} catch (NotFoundException e) {
@@ -140,7 +140,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 					claimCalculationGuid, 
 					false,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentClaimCalculation.getQuotedETag());
 
@@ -157,7 +157,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 						optimisticLock, 
 						claim, 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 				
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();
 				
@@ -221,7 +221,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 						claimCalculationGuid, 
 						false,
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 	
 				EntityTag currentTag = EntityTag.valueOf(current.getQuotedETag());
 	
@@ -235,7 +235,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 					cirrasClaimService.deleteClaimCalculation(
 							claimCalculationGuid, 
 							optimisticLock, 
-							getWebAdeAuthentication());
+							getPitUser());
 	
 					response = Response.status(204).build();
 				} else {

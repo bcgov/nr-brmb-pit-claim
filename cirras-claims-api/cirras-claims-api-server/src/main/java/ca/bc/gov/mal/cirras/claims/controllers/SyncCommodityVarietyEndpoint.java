@@ -76,7 +76,7 @@ public class SyncCommodityVarietyEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeCommodityVariety(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(200).build();
 		} catch (Throwable t) {
@@ -122,10 +122,10 @@ public class SyncCommodityVarietyEndpoint extends BaseEndpointsImpl {
 			SyncCommodityVarietyRsrc resource = (SyncCommodityVarietyRsrc) cirrasDataSyncService.getSyncCommodityVariety(
 					toInteger(crptId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
-				cirrasDataSyncService.deleteSyncCommodityVariety(toInteger(crptId), getFactoryContext(), getWebAdeAuthentication());
+				cirrasDataSyncService.deleteSyncCommodityVariety(toInteger(crptId), getFactoryContext(), getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

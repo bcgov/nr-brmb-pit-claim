@@ -7,6 +7,7 @@ import java.util.List;
 import jakarta.ws.rs.core.UriBuilder;
 
 import ca.bc.gov.mal.pit.common.rest.resource.RelLink;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.persistence.dao.DaoException;
 import ca.bc.gov.mal.pit.common.persistence.dto.PagedDtos;
 import ca.bc.gov.mal.pit.common.rest.endpoints.resource.factory.BaseResourceFactory;
@@ -39,7 +40,7 @@ public class ClaimRsrcFactory extends BaseResourceFactory {
 			String sortDirection,
 			Integer pageRowCount,
 			FactoryContext context, 
-			WebAdeAuthentication authentication
+			PitUser authentication
 	) throws FactoryException, DaoException {
 		
 		URI baseUri = getBaseURI(context);
@@ -169,7 +170,7 @@ public class ClaimRsrcFactory extends BaseResourceFactory {
 		ClaimRsrc resource, 
 		boolean hasCalculation,
 		URI baseUri, 
-		WebAdeAuthentication authentication) {
+		PitUser authentication) {
 		
 		if(hasCalculation) {
 			if (authentication.hasAuthority(Scopes.GET_CALCULATION)) {
@@ -253,7 +254,7 @@ public class ClaimRsrcFactory extends BaseResourceFactory {
 		int pageRowCount, 
 		int totalRowCount,
 		URI baseUri, 
-		WebAdeAuthentication authentication) {
+		PitUser authentication) {
 		
 		if(pageNumber > 1) {
 			String previousUri = getClaimListSelfUri(
