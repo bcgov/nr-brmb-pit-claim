@@ -75,7 +75,6 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 		
 		logRequest();
 
-		// TODO: Update in BaseEndpointsImpl
 		if(!hasAuthority(Scopes.GET_CALCULATION)) {
 			return Response.status(Status.FORBIDDEN).build();
 		}
@@ -85,7 +84,7 @@ public class ClaimCalculationEndpoint extends BaseEndpointsImpl {
 					claimCalculationGuid,
 					toBoolean(doRefreshManualClaimData),
 					getFactoryContext(), 
-					getPitUser());  // TODO: Replace with something like getPitUser().
+					getPitUser());
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
 		} catch (NotFoundException e) {

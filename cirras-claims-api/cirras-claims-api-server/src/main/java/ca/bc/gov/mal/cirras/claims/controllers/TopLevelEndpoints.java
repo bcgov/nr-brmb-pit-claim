@@ -30,6 +30,7 @@ import ca.bc.gov.mal.pit.common.rest.resource.HeaderConstants;
 import ca.bc.gov.mal.pit.common.rest.resource.MessageListRsrc;
 import ca.bc.gov.mal.pit.common.rest.resource.RelLink;
 import ca.bc.gov.mal.pit.common.api.rest.code.resource.factory.CodeTableResourceFactory;
+import ca.bc.gov.mal.pit.common.model.PitUser;
 import ca.bc.gov.mal.pit.common.rest.endpoints.BaseEndpointsImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -162,7 +163,8 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 			}
 			attrStr.deleteCharAt(attrStr.length()-1);
 		}
-		
+
+		PitUser pitUser = getPitUser();
 		
 		StringBuilder authDetailsStr = new StringBuilder();
 		authDetailsStr.append("Authentication dump: \n")
@@ -192,6 +194,64 @@ public class TopLevelEndpoints extends BaseEndpointsImpl {
 					  .append("\n")
 		              .append("Token Attributes: ")
 		              .append(attrStr)
+					  .append("\n")
+		              .append("PitUser: ")
+		              .append("BusinessGuid: ")
+		              .append(pitUser.getBusinessGuid())
+					  .append("\n")
+		              .append("BusinessNumber: ")
+		              .append(pitUser.getBusinessNumber())
+					  .append("\n")
+		              .append("ClientAppCode: ")
+		              .append(pitUser.getClientAppCode())
+					  .append("\n")
+		              .append("ClientId: ")
+		              .append(pitUser.getClientId())
+					  .append("\n")
+		              .append("FamilyName: ")
+		              .append(pitUser.getFamilyName())
+					  .append("\n")
+		              .append("GivenName: ")
+		              .append(pitUser.getGivenName())
+					  .append("\n")
+		              .append("OnBehalfOfOrganizationCode: ")
+		              .append(pitUser.getOnBehalfOfOrganizationCode())
+					  .append("\n")
+		              .append("OnBehalfOfOrganizationId: ")
+		              .append(pitUser.getOnBehalfOfOrganizationId())
+					  .append("\n")
+		              .append("OnBehalfOfOrganizationName: ")
+		              .append(pitUser.getOnBehalfOfOrganizationName())
+					  .append("\n")
+		              .append("OnBehalfOfOrganizationAdditionalInfo: ")
+		              .append(pitUser.getOnBehalfOfOrganizationAdditionalInfo())
+					  .append("\n")
+		              .append("UserGuid: ")
+		              .append(pitUser.getUserGuid())
+					  .append("\n")
+		              .append("UserId: ")
+		              .append(pitUser.getUserId())
+					  .append("\n")
+		              .append("UserTypeCode: ")
+		              .append(pitUser.getUserTypeCode())
+					  .append("\n")
+		              .append("AuthenticatedUser: ")
+		              .append(pitUser.isAuthenticatedUser(pitUser.getUserTypeCode(), pitUser.getUserGuid()))
+					  .append("\n")
+		              .append("Has Authority: Admin")
+		              .append(pitUser.hasAuthority("Admin"))
+					  .append("\n")
+		              .append("Has Authority: CIRRAS_CLAIMS.GET_TOP_LEVEL")
+		              .append(pitUser.hasAuthority("CIRRAS_CLAIMS.GET_TOP_LEVEL"))
+					  .append("\n")
+		              .append("Has Authority: CIRRAS_CLAIMS.GET_CODE_TABLES")
+		              .append(pitUser.hasAuthority("CIRRAS_CLAIMS.GET_CODE_TABLES"))
+					  .append("\n")
+		              .append("Has Authority: CIRRAS_CLAIMS.SEARCH_CALCULATIONS")
+		              .append(pitUser.hasAuthority("CIRRAS_CLAIMS.SEARCH_CALCULATIONS"))
+					  .append("\n")
+		              .append("Has Authority: CIRRAS_CLAIMS.GET_SYNC_CLAIM")
+		              .append(pitUser.hasAuthority("CIRRAS_CLAIMS.GET_SYNC_CLAIM"))
 		;
 
 		logger.debug(authDetailsStr.toString());
