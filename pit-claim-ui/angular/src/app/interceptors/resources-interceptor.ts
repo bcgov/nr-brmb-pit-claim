@@ -9,7 +9,11 @@ import {MatSnackBar} from "@angular/material/snack-bar";
 import {PitSnackbarComponent} from "../components/common/snackbars/pit-snackbar.component";
 import {displayErrorMessage, ErrorHandlingInstructions, getSnackbarConfig} from "../utils/user-feedback-utils";
 import {PIT_SNACKBAR_TYPES} from "../utils";
-import { AppConfigService, AuthenticationInterceptor, TokenService } from "@bcgov/pit-common-core-lib";
+// import { AppConfigService, AuthenticationInterceptor, TokenService } from "@bcgov/pit-common-core-lib";
+import { AppConfigService } from "src/lib/services/app-config.service";
+import { TokenService } from "src/lib/services/token.service";
+import { AuthenticationInterceptor } from "src/lib/interceptors/authentication-interceptor";
+
 
 @Injectable()
 export class ResourcesInterceptor extends AuthenticationInterceptor implements HttpInterceptor {
@@ -106,12 +110,18 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
         } else if (response.status === 504) {
             return this.createErrorHandlingInstructions(null, null, "No Connectivity. Please try again when you have reconnected.");
         } else if (response.status === 500) {
+            debugger
             //return this.createErrorHandlingInstructions(null, null, requestId ? `Server Error (500). RequestId: ${requestId}` : "Server Error (500)");
             //Show a different message if the error is No verfied yield found
-            if(response.error.messages[0].message.indexOf('No verified yield found') >= 0){
+            if(response.error.messages && response.error.messages[0].message.indexOf('No verified yield found') >= 0){
                 return null;
             }
-            return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+
+            if (response.error && response.error.messages && response.error.messages.length > 0) {
+                return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+            } else {
+                return this.createErrorHandlingInstructions(null, null, `Server Error (500): : ${response.error}`);
+            }
         } else if (response.status >= 501) {
             return this.createErrorHandlingInstructions(null, null, `Server Error (${response.status}).`);
         } else if (response.status == 401) {

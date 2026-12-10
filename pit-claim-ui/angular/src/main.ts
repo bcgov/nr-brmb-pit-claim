@@ -7,7 +7,7 @@ import { UpdateService } from "./app/services/update.service";
 import { Configuration as CirrasClaimsAPIServiceConfiguration, ApiModule as CirrasClaimsAPIServiceModule } from "@cirras/cirras-claims-api";
 import { Title, BrowserModule, bootstrapApplication } from "@angular/platform-browser";
 import { appInitFn } from "./app/utils/app-initializer";
-import { HttpHandler, HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 import { RouteReuseStrategy } from "@angular/router";
 import { CustomReuseStrategy } from "./app/utils/custom-route-reuse-strategy";
 import { ResourcesInterceptor } from "./app/interceptors/resources-interceptor";
@@ -47,8 +47,12 @@ import { EffectsModule } from "@ngrx/effects";
 import { ServiceWorkerModule } from "@angular/service-worker";
 import { A11yModule } from "@angular/cdk/a11y";
 import { AppComponent } from "./app/containers/application-root/app.component";
-import { AppConfigService, CoreUIModule, TokenService } from "@bcgov/pit-common-core-lib";
+// import { AppConfigService, CoreUIModule, TokenService } from "@bcgov/pit-common-core-lib";
+
 import { PitApplicationModule } from "@bcgov/pit-common-application-lib";
+import { AppConfigService } from "./lib/services/app-config.service";
+import { CoreUIModule } from "./lib/core-ui.module";
+import { TokenService } from "./lib/services/token.service";
 
 const apiConfiguration = new CirrasClaimsAPIServiceConfiguration();
 let devOnlyImports: Array<Type<any> | ModuleWithProviders<any>> = [];
@@ -110,7 +114,7 @@ providers: [
     TokenService,
     Title,
     provideAppInitializer(() => {
-        const initializerFn = (appInitFn)(inject(HttpHandler), inject(Injector));
+        const initializerFn = appInitFn(inject(Injector));
         return initializerFn();
     }),
     {
