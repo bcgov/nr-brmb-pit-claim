@@ -37,13 +37,13 @@
 		    <dependency>
 				<groupId>ca.bc.gov.mal.cirras.policies</groupId>
 				<artifactId>cirras-policies-api-rest-client</artifactId>
-				<version>1.13.0</version>
+				<version>1.15.0-SNAPSHOT</version>
 			</dependency>
 			
 		    <dependency>
 				<groupId>ca.bc.gov.mal.cirras.underwriting</groupId>
 				<artifactId>cirras-underwriting-api-client</artifactId>
-				<version>4.1.1-SNAPSHOT</version>
+				<version>4.2.0-SNAPSHOT</version>
 			</dependency>
 			
 			<dependency>
