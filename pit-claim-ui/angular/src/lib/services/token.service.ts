@@ -76,6 +76,13 @@ export class TokenService {
             return true;
         }
 
+        let currentTime = Math.floor(Date.now() / 1000)
+
+        if (this.keycloak.tokenParsed?.exp && this.keycloak.tokenParsed?.exp < currentTime) {
+            await this.refreshToken()
+            return true;
+        }
+
         await this.keycloak.login();
         return false;
     }
@@ -86,6 +93,23 @@ export class TokenService {
 
     async login(): Promise<void> {
         await this.keycloak.login();
+    }
+
+    async logout(): Promise<void> {
+        await this.keycloak.logout({
+            redirectUri: window.location.origin
+        });
+    }
+
+    async refreshToken(): Promise<boolean> {
+        try {
+            await this.keycloak.updateToken(30);
+            return this.keycloak.authenticated ?? false;
+        } catch (error) {
+            console.error('Keycloak token refresh failed', error);
+            await this.logout();
+            return false;
+        }
     }
 
 
