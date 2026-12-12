@@ -22,10 +22,32 @@
   <password>${openshiftRepo.password}</password>
   <id>openshift-snapshots</id>
 </server>
+<server>
+  <username>${ghPkgRepo.login}</username>
+  <password>${ghPkgRepo.password}</password>
+  <id>github</id>
+</server>
+<server>
+  <username>${ghPkgRepo.login}</username>
+  <password>${ghPkgRepo.password}</password>
+  <id>github-policies</id>
+</server>
 </servers>
 <profiles>
 <profile>
 <repositories>
+ <repository>
+   <snapshots />
+   <id>github-policies</id>
+   <name>nr-brmb-pit-policies</name>
+   <url>https://maven.pkg.github.com/bcgov/nr-brmb-pit-policies</url>
+ </repository>
+ <repository>
+   <snapshots />
+   <id>github</id>
+   <name>nr-brmb-pit-common</name>
+   <url>https://maven.pkg.github.com/bcgov/nr-brmb-pit-common</url>
+ </repository>
  <repository>
    <snapshots>
      <enabled>false</enabled>
