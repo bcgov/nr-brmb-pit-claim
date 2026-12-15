@@ -20,8 +20,8 @@ import org.springframework.context.ApplicationContext;
 
 import ca.bc.gov.mal.cirras.claims.services.FailOverService;
 import ca.bc.gov.mal.cirras.claims.services.utils.PropertyUtils;
-import ca.bc.gov.nrs.wfone.common.utils.ApplicationContextProvider;
-import ca.bc.gov.nrs.wfone.common.webade.authentication.WebAdeAuthentication;
+import ca.bc.gov.mal.pit.common.utils.ApplicationContextProvider;
+import ca.bc.gov.mal.pit.common.webade.authentication.WebAdeAuthentication;
 
 public class AsyncMasterTask extends AsynchronousTimerTask {
 
@@ -70,6 +70,7 @@ public class AsyncMasterTask extends AsynchronousTimerTask {
 
 			setLoggingRequestId(LOGGING_ID_SOURCE);
 			
+			// TODO
 			WebAdeAuthentication authentication = this.getWebAdeAuthentication();
 						
 			boolean masterNodeInd = this.failOverService.asyncCheckForMaster(PROCESS_NAME, NODE_NAME, Integer.valueOf(nodeExpiryMinutes), getUserId(authentication));
@@ -152,7 +153,8 @@ public class AsyncMasterTask extends AsynchronousTimerTask {
 		int randomNum = randMinimum + rand.nextInt((randMaximum - randMinimum) + 1);		
 		return randomNum;
 	}
-
+	
+	// TODO
 	private String getUserId(WebAdeAuthentication authentication) {
 		String userId = "DEFAULT_USERID";
 

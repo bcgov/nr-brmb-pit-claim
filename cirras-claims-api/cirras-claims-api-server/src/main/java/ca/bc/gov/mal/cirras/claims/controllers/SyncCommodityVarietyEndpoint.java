@@ -13,10 +13,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import ca.bc.gov.nrs.common.wfone.rest.resource.HeaderConstants;
-import ca.bc.gov.nrs.common.wfone.rest.resource.MessageListRsrc;
-import ca.bc.gov.nrs.wfone.common.rest.endpoints.BaseEndpointsImpl;
-import ca.bc.gov.nrs.wfone.common.service.api.NotFoundException;
+import ca.bc.gov.mal.pit.common.rest.resource.HeaderConstants;
+import ca.bc.gov.mal.pit.common.rest.resource.MessageListRsrc;
+import ca.bc.gov.mal.pit.common.rest.endpoints.BaseEndpointsImpl;
+import ca.bc.gov.mal.pit.common.service.api.NotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -76,7 +76,7 @@ public class SyncCommodityVarietyEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeCommodityVariety(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(200).build();
 		} catch (Throwable t) {
@@ -122,10 +122,10 @@ public class SyncCommodityVarietyEndpoint extends BaseEndpointsImpl {
 			SyncCommodityVarietyRsrc resource = (SyncCommodityVarietyRsrc) cirrasDataSyncService.getSyncCommodityVariety(
 					toInteger(crptId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
-				cirrasDataSyncService.deleteSyncCommodityVariety(toInteger(crptId), getFactoryContext(), getWebAdeAuthentication());
+				cirrasDataSyncService.deleteSyncCommodityVariety(toInteger(crptId), getFactoryContext(), getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Properties;
 import java.util.Random;
 import java.util.UUID;
 
@@ -20,11 +21,11 @@ import org.springframework.aop.target.HotSwappableTargetSource;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-import ca.bc.gov.nrs.wfone.common.model.Message;
-import ca.bc.gov.nrs.wfone.common.utils.ApplicationContextProvider;
-import ca.bc.gov.nrs.wfone.common.webade.oauth2.token.client.Oauth2ClientException;
-import ca.bc.gov.nrs.wfone.common.webade.oauth2.token.client.resource.AccessToken;
-import ca.bc.gov.nrs.wfone.common.webade.oauth2.token.client.stub.TokenServiceStub;
+import ca.bc.gov.mal.pit.common.model.Message;
+import ca.bc.gov.mal.pit.common.utils.ApplicationContextProvider;
+import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.Oauth2ClientException;
+import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.resource.AccessToken;
+import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.stub.TokenServiceStub;
 import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
 import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
 import ca.bc.gov.mal.cirras.claims.clients.ValidationException;
@@ -55,6 +56,8 @@ public abstract class EndpointsTest {
 	protected static final String issuer = "http://www.webade-oauth2-stub.com/webade-oauth2";
 
 	protected static TokenServiceStub tokenService;
+	
+	protected static String keyCloakAccessToken = null;
 	
 	@BeforeClass
 	public static void startServer() throws Exception {
@@ -95,6 +98,9 @@ public abstract class EndpointsTest {
 			swappableTokenService.swap(tokenService);
 		}
 
+		Properties appProps = webApplicationContext.getBean("applicationProperties", Properties.class);
+		keyCloakAccessToken = appProps.getProperty("KEYCLOAK_TEST_ACCESS_TOKEN");
+		
 		if ( enableAsyncProcs )
 		{
 			logger.warn("Asynchronous Processes are enabled.");
@@ -134,6 +140,13 @@ public abstract class EndpointsTest {
 		return service;
 	}
 	
+	protected CirrasClaimService getServiceUsingKeyCloakAccessToken() throws Oauth2ClientException {
+		logger.debug("Creating service with test access token: " + keyCloakAccessToken);
+		
+		CirrasClaimService service = new CirrasClaimService("Bearer " + keyCloakAccessToken);
+		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
+		return service;
+	}
 	
 	/**
 	 * Reviews list of messages and determines if the expected set exists.

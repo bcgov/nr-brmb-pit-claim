@@ -19,14 +19,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import ca.bc.gov.nrs.common.wfone.rest.resource.HeaderConstants;
-import ca.bc.gov.nrs.common.wfone.rest.resource.MessageListRsrc;
-import ca.bc.gov.nrs.wfone.common.rest.endpoints.BaseEndpointsImpl;
-import ca.bc.gov.nrs.wfone.common.service.api.ConflictException;
-import ca.bc.gov.nrs.wfone.common.service.api.ForbiddenException;
-import ca.bc.gov.nrs.wfone.common.service.api.NotFoundException;
-import ca.bc.gov.nrs.wfone.common.service.api.ValidationFailureException;
-import ca.bc.gov.nrs.wfone.common.utils.HttpServletRequestHolder;
+import ca.bc.gov.mal.pit.common.rest.resource.HeaderConstants;
+import ca.bc.gov.mal.pit.common.rest.resource.MessageListRsrc;
+import ca.bc.gov.mal.pit.common.rest.endpoints.BaseEndpointsImpl;
+import ca.bc.gov.mal.pit.common.service.api.ConflictException;
+import ca.bc.gov.mal.pit.common.service.api.ForbiddenException;
+import ca.bc.gov.mal.pit.common.service.api.NotFoundException;
+import ca.bc.gov.mal.pit.common.service.api.ValidationFailureException;
+import ca.bc.gov.mal.pit.common.utils.HttpServletRequestHolder;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -81,7 +81,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					toInteger(colId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
 		} catch (NotFoundException e) {
@@ -131,7 +131,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.createSyncClaim(
 					claim, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
@@ -184,7 +184,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc currentSyncClaim = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					claim.getColId(),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentSyncClaim.getQuotedETag());
 
@@ -196,7 +196,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 				SyncClaimRsrc result = (SyncClaimRsrc) cirrasDataSyncService.updateSyncClaim(
 						claim, 
 						getFactoryContext(), 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				response = Response.ok(result).tag(result.getUnquotedETag()).build();
 				
@@ -257,7 +257,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 			SyncClaimRsrc currentSyncClaim = (SyncClaimRsrc) cirrasDataSyncService.getSyncClaim(
 					toInteger(colId),
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			EntityTag currentTag = EntityTag.valueOf(currentSyncClaim.getQuotedETag());
 
@@ -271,7 +271,7 @@ public class SyncClaimEndpoint extends BaseEndpointsImpl {
 				cirrasDataSyncService.deleteSyncClaim(
 						toInteger(colId), 
 						optimisticLock, 
-						getWebAdeAuthentication());
+						getPitUser());
 
 				response = Response.status(204).build();
 			} else {

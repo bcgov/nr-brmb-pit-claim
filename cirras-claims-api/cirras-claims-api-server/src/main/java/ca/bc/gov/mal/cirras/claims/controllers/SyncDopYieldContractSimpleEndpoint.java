@@ -15,10 +15,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import ca.bc.gov.nrs.common.wfone.rest.resource.HeaderConstants;
-import ca.bc.gov.nrs.common.wfone.rest.resource.MessageListRsrc;
-import ca.bc.gov.nrs.wfone.common.rest.endpoints.BaseEndpointsImpl;
-import ca.bc.gov.nrs.wfone.common.service.api.NotFoundException;
+import ca.bc.gov.mal.pit.common.rest.resource.HeaderConstants;
+import ca.bc.gov.mal.pit.common.rest.resource.MessageListRsrc;
+import ca.bc.gov.mal.pit.common.rest.endpoints.BaseEndpointsImpl;
+import ca.bc.gov.mal.pit.common.service.api.NotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -80,7 +80,7 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			cirrasDataSyncService.synchronizeDopYieldContractSimple(
 					resource, 
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.status(204).build();
 		} catch (Throwable t) {
@@ -125,7 +125,7 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			SyncDopYieldContractSimpleRsrc result = (SyncDopYieldContractSimpleRsrc) cirrasDataSyncService.getSyncDopYieldContractSimple(
 					declaredYieldContractCommodityBerriesGuid,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 
 			response = Response.ok(result).tag(result.getUnquotedETag()).build();
 
@@ -175,10 +175,10 @@ public class SyncDopYieldContractSimpleEndpoint extends BaseEndpointsImpl {
 			SyncDopYieldContractSimpleRsrc resource = (SyncDopYieldContractSimpleRsrc) cirrasDataSyncService.getSyncDopYieldContractSimple(
 					declaredYieldContractCommodityBerriesGuid,
 					getFactoryContext(), 
-					getWebAdeAuthentication());
+					getPitUser());
 			
 			if(resource != null) {
-				cirrasDataSyncService.deleteSyncDopYieldContractSimple(declaredYieldContractCommodityBerriesGuid, getFactoryContext(), getWebAdeAuthentication());
+				cirrasDataSyncService.deleteSyncDopYieldContractSimple(declaredYieldContractCommodityBerriesGuid, getFactoryContext(), getPitUser());
 			}
 			response = Response.status(204).build();
 		} catch (NotFoundException e) {

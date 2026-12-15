@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ca.bc.gov.mal.cirras.claims.services.CirrasClaimsOutboxService;
-import ca.bc.gov.nrs.wfone.common.webade.authentication.WebAdeAuthentication;
+import ca.bc.gov.mal.pit.common.webade.authentication.WebAdeAuthentication;
 
 public class FetchOutboxTask extends AsynchronousTimerTask {
 	
@@ -74,6 +74,7 @@ public class FetchOutboxTask extends AsynchronousTimerTask {
 		
 		try {
 
+			// TODO
 			WebAdeAuthentication authentication = this.getWebAdeAuthentication();
 
 			for ( OutboxProcessor op : outboxProcessorList ) {

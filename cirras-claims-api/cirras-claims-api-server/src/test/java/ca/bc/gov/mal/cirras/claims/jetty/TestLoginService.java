@@ -13,6 +13,7 @@ import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.Session;
 import org.eclipse.jetty.util.component.AbstractLifeCycle;
 
+// TODO: Is this used?
 public class TestLoginService extends AbstractLifeCycle implements LoginService {
 	
 	protected IdentityService _identityService=new DefaultIdentityService();
