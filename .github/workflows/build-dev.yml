@@ -15,7 +15,8 @@ jobs:
   build-claims-api:
     permissions:
       contents: read
-      packages: write    uses: ./.github/workflows/build-package.yml
+      packages: write    
+    uses: ./.github/workflows/build-package.yml
     secrets: inherit
     with:
       TAG: ${{ inputs.tag }}
