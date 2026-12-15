@@ -42,8 +42,8 @@ public class ClaimListEndpointTest extends EndpointsTest {
 	}
 
 	@Test
-	public void testTopLevelEndpoints() throws CirrasClaimServiceException, Oauth2ClientException {
-		logger.debug("<testTopLevelEndpoints");
+	public void testTopLevelEndpointsWithKeyCloakAccessToken() throws CirrasClaimServiceException, Oauth2ClientException {
+		logger.debug("<testTopLevelEndpointsWithKeyCloakAccessToken");
 		
 		if(skipTests) {
 			logger.warn("Skipping tests");
@@ -59,6 +59,23 @@ public class ClaimListEndpointTest extends EndpointsTest {
 		logger.debug(">testTopLevelEndpoints");
 	}
 	
+	@Test
+	public void testTopLevelEndpointsWithKeyCloakServiceAccount() throws CirrasClaimServiceException, Oauth2ClientException {
+		logger.debug("<testTopLevelEndpointsWithKeyCloakServiceAccount");
+		
+		if(skipTests) {
+			logger.warn("Skipping tests");
+			return;
+		}
+		
+		CirrasClaimService service = getServiceUsingKeyCloakServiceAccount(new String[] {"CIRRAS_CLAIMS.GET_TOP_LEVEL"});
+		
+		EndpointsRsrc topLevelEndpoints = service.getTopLevelEndpoints();
+		Assert.assertNotNull(topLevelEndpoints);
+		Assert.assertEquals("2.6.0-SNAPSHOT", topLevelEndpoints.getReleaseVersion());
+		
+		logger.debug(">testTopLevelEndpoints");
+	}
 	
 	@Test
 	public void testSearchClaims() throws CirrasClaimServiceException, Oauth2ClientException {

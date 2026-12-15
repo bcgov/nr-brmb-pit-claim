@@ -40,6 +40,7 @@ public class CirrasClaimService extends BaseRestServiceClient {
 	
 	public static final String CLIENT_VERSION = "1";
 
+	// TODO: Change to what?
 	private static final String Scopes = "WEBADE-REST.*";
 	
 	/**
