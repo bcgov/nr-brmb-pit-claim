@@ -13,7 +13,9 @@ jobs:
   
 
   build-claims-api:
-    uses: ./.github/workflows/build-package.yml
+    permissions:
+      contents: read
+      packages: write    uses: ./.github/workflows/build-package.yml
     secrets: inherit
     with:
       TAG: ${{ inputs.tag }}
@@ -33,6 +35,9 @@ jobs:
       NPM_ARTIFACT_PATH: \@cirras/cirras-claims-api/-/@cirras
 
   build-claims-ui:
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/build-ui-angular.yml
     secrets: inherit
     needs: build-and-upload-npm-modules
