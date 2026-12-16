@@ -6,7 +6,7 @@
     "environment": "LOCAL"
   },
   "rest": {
-    "cirras_claims": "https://cirras-claims-api-route-dev-b3e64d-dev.apps.silver.devops.gov.bc.ca/cirras-claims-api/v1",
+    "cirras_claims": "http://localhost:8081/cirras-claims-api/v1",
     "pit_underwriting_ui": "https://cirras-underwriting-ui-route-dev-a12541-dev.apps.silver.devops.gov.bc.ca/pub/cirras-underwriting"
   },
   "webade": {

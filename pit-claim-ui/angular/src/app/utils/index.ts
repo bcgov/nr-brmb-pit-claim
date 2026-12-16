@@ -515,3 +515,11 @@ export function roundUpDecimals(number, precision) {
     return false
   }
   
+
+export function restoreRoute(router: Router): void {
+    const returnUrl = sessionStorage.getItem('kc_return_url');
+    if (returnUrl) {
+        sessionStorage.removeItem('kc_return_url'); // TODO: 'kc_return_url' should be kept as constant
+        router.navigateByUrl(returnUrl);
+    }
+}

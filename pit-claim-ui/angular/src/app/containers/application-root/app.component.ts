@@ -6,7 +6,7 @@ import {RootState} from "../../store";
 import {DomSanitizer} from "@angular/platform-browser";
 import {MatIconRegistry} from "@angular/material/icon";
 import {ApplicationStateService} from "../../services/application-state.service";
-import {addRemoveCdkOverlayClass, ResourcesRoutes} from "../../utils";
+import {addRemoveCdkOverlayClass, ResourcesRoutes, restoreRoute} from "../../utils";
 import {Subscription} from "rxjs";
 import { ROUTE_SCOPES } from "../../../../src/app/utils/scopes";
 import { MatDialog } from "@angular/material/dialog";
@@ -137,7 +137,7 @@ export class AppComponent implements OnInit {
             this.initMainNavItems();
         } );
 
-        this.authService.restoreRoute();
+        restoreRoute(this.router);
         //window[ 'SPLASH_SCREEN' ].remove();
     }
 

@@ -19,7 +19,9 @@ const CALCULATION_PRINTOUT_SCOPES = [SCOPES_UI.GET_CALCULATION, SCOPES_UI.GET_CO
 
 const routesDesktop: Routes = [
     { path: R.LANDING, redirectTo: R.CALCULATION_LIST, data: {scopes: LANDING_SCOPES}, pathMatch: "full" },
-    { path: R.CLAIM_LIST, component: ClaimsContainer, data: {scopes: CLAIMS_SCOPES} }, //**hide claims
+    { path: R.CLAIM_LIST, component: ClaimsContainer, data: {scopes: CLAIMS_SCOPES}, 
+      canActivate: [ResourcesAuthGuard]  
+    }, 
     { 
       path: R.CALCULATION_LIST, component: CalculationsContainer, data: {scopes: CALCULATION_SCOPES},
       canActivate: [ResourcesAuthGuard]      

@@ -77,7 +77,6 @@ loadCalculationDetail: Observable<Action> = createEffect(() => this.actions
       let payload = typedAction.payload;
       let authToken = this.tokenService.getOauthToken();
       let requestId = `CIRRAS-CLAIMS${UUID.UUID().toUpperCase()}`.replace(/-/g, "");
-
       if (payload.claimCalculationGuid ) {
         // if the calculation exists get it
         return this.cirrasClaimsAPIService.getTheCalculation(
