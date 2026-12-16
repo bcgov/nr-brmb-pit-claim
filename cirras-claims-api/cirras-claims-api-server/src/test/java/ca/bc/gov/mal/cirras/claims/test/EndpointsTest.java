@@ -110,7 +110,7 @@ public abstract class EndpointsTest {
 		keyCloakClientId = appProps.getProperty("KEYCLOAK_CLIENT_ID");
 		keyCloakClientSecret = appProps.getProperty("KEYCLOAK_CLIENT_SECRET");
 		keyCloakTokenUrl = appProps.getProperty("KEYCLOAK_TOKEN_URL");
-		
+
 		if ( enableAsyncProcs )
 		{
 			logger.warn("Asynchronous Processes are enabled.");
@@ -151,6 +151,10 @@ public abstract class EndpointsTest {
 	}
 
 	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount(String[] scopesArray) throws Oauth2ClientException {
+
+		Assert.assertNotNull(keyCloakTokenUrl);
+		Assert.assertNotNull(keyCloakClientId);
+		
 		logger.debug("Creating service with token url: " + keyCloakTokenUrl);
 		logger.debug("Creating service with client id: " + keyCloakClientId);
 		

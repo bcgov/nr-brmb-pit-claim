@@ -22,6 +22,7 @@ public class CirrasUnderwritingServiceSpringConfig  {
 		logger.info(">CirrasUnderwritingServiceSpringConfig");
 	}
 
+	// TODO: Replace with KeyCloak settings.
 	@Value("${CIRRAS_CLAIMS_REST_CLIENT_ID}")
 	private String webadeOauth2ClientId;
 
@@ -35,11 +36,13 @@ public class CirrasUnderwritingServiceSpringConfig  {
 	private String cirrasUnderwritingServiceTopLevelRestURL;
 	
 	// I don't know if this should be a preference or not
+	// TODO: Remove.
 	private String scopes = "CIRRAS_UNDERWRITING.*";
 	
 	
 	@Bean
 	public CirrasUnderwritingService cirrasUnderwritingServiceImpl() {
+		// TODO: Set scopes to null.
 		CirrasUnderwritingService serviceImpl = new CirrasUnderwritingService(webadeOauth2ClientId, webadeOauth2ClientSecret, webadeOauth2TokenUrl, scopes);
 		
 		serviceImpl.setTopLevelRestURL(cirrasUnderwritingServiceTopLevelRestURL);

@@ -23,6 +23,7 @@ public class CirrasPolicyServiceSpringConfig  {
 		logger.info(">CirrasPolicyServiceSpringConfig");
 	}
 
+	// TODO: Update to use KeyCloak settings.
 	@Value("${CIRRAS_CLAIMS_REST_CLIENT_ID}")
 	private String webadeOauth2ClientId;
 
@@ -36,11 +37,13 @@ public class CirrasPolicyServiceSpringConfig  {
 	private String cirrasPolicyServiceTopLevelRestURL;
 	
 	// I don't know if this should be a preference or not
+	// TODO: Remove.
 	private String scopes = "CIRRAS_CLAIMS.*";
 	
 	
 	@Bean
 	public CirrasPolicyService cirrasPolicyServiceImpl() {
+		// TODO: Set scopes to null.
 		CirrasPolicyServiceImpl serviceImpl = new CirrasPolicyServiceImpl(webadeOauth2ClientId, webadeOauth2ClientSecret, webadeOauth2TokenUrl, scopes);
 		
 		serviceImpl.setTopLevelRestURL(cirrasPolicyServiceTopLevelRestURL);
