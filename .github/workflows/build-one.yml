@@ -23,6 +23,9 @@ jobs:
   build-claims-api: 
     uses: ./.github/workflows/build-package.yml
     if: ${{ inputs.COMPONENT == 'cirras-claims-api' }}
+    permissions:
+      contents: read
+      packages: write
     secrets: inherit
     with:
       ENVIRONMENT: DEV
@@ -44,6 +47,9 @@ jobs:
   build-claims-ui:
     uses: ./.github/workflows/build-ui-angular.yml
     if: ${{ inputs.COMPONENT == 'pit-claim-ui' }}
+    permissions:
+      contents: read
+      packages: write
     secrets: inherit
     with:
       TAG: ${{ inputs.tag }}
@@ -55,6 +61,9 @@ jobs:
   build-claims-listener-api: 
     uses: ./.github/workflows/build-package.yml
     if: ${{ inputs.COMPONENT == 'cirras-claims-listener-api' }}
+    permissions:
+      contents: read
+      packages: write
     secrets: inherit
     with:
       ENVIRONMENT: DEV
