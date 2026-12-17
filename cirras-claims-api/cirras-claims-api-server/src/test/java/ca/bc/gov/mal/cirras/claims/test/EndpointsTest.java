@@ -57,7 +57,14 @@ public abstract class EndpointsTest {
 
 	protected static TokenServiceStub tokenService;
 	
+	// For testing a manually generated access token.
 	protected static String keyCloakAccessToken = null;
+
+	// For testing with a Service Account
+	protected static String keyCloakClientId = null;
+	protected static String keyCloakClientSecret = null;
+	protected static String keyCloakTokenUrl = null;
+	
 	
 	@BeforeClass
 	public static void startServer() throws Exception {
@@ -100,7 +107,10 @@ public abstract class EndpointsTest {
 
 		Properties appProps = webApplicationContext.getBean("applicationProperties", Properties.class);
 		keyCloakAccessToken = appProps.getProperty("KEYCLOAK_TEST_ACCESS_TOKEN");
-		
+		keyCloakClientId = appProps.getProperty("KEYCLOAK_CLIENT_ID");
+		keyCloakClientSecret = appProps.getProperty("KEYCLOAK_CLIENT_SECRET");
+		keyCloakTokenUrl = appProps.getProperty("KEYCLOAK_TOKEN_URL");
+
 		if ( enableAsyncProcs )
 		{
 			logger.warn("Asynchronous Processes are enabled.");
@@ -139,6 +149,26 @@ public abstract class EndpointsTest {
 		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
 		return service;
 	}
+
+	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount() throws Oauth2ClientException {
+
+		Assert.assertNotNull(keyCloakTokenUrl);
+		Assert.assertNotNull(keyCloakClientId);
+		
+		logger.debug("Creating service with token url: " + keyCloakTokenUrl);
+		logger.debug("Creating service with client id: " + keyCloakClientId);
+		
+		if ( keyCloakClientSecret != null && keyCloakClientSecret.trim().length() > 0 ) {
+			logger.debug("Creating service with client secret: *******");
+		} else {
+			logger.debug("Creating service with no client secret");
+		}
+				
+		CirrasClaimService service = new CirrasClaimService(keyCloakClientId, keyCloakClientSecret, keyCloakTokenUrl, null);
+		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
+		return service;
+	}
+	
 	
 	protected CirrasClaimService getServiceUsingKeyCloakAccessToken() throws Oauth2ClientException {
 		logger.debug("Creating service with test access token: " + keyCloakAccessToken);

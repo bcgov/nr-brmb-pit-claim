@@ -22,25 +22,32 @@ public class CirrasUnderwritingServiceSpringConfig  {
 		logger.info(">CirrasUnderwritingServiceSpringConfig");
 	}
 
-	@Value("${CIRRAS_CLAIMS_REST_CLIENT_ID}")
-	private String webadeOauth2ClientId;
+	@Value("${KEYCLOAK_CLIENT_ID}")
+	private String keyCloakClientId;
 
-	@Value("${CIRRAS_CLAIMS_REST_SECRET}")
-	private String webadeOauth2ClientSecret;
+	@Value("${KEYCLOAK_CLIENT_SECRET}")
+	private String keyCloakClientSecret;
 
-	@Value("${WEBADE_GET_TOKEN_URL}")
-	private String webadeOauth2TokenUrl;
+	@Value("${KEYCLOAK_TOKEN_URL}")
+	private String keyCloakTokenUrl;
 	
 	@Value("${CIRRAS_UNDERWRITING_API_URL}")
 	private String cirrasUnderwritingServiceTopLevelRestURL;
-	
-	// I don't know if this should be a preference or not
-	private String scopes = "CIRRAS_UNDERWRITING.*";
-	
+		
 	
 	@Bean
 	public CirrasUnderwritingService cirrasUnderwritingServiceImpl() {
-		CirrasUnderwritingService serviceImpl = new CirrasUnderwritingService(webadeOauth2ClientId, webadeOauth2ClientSecret, webadeOauth2TokenUrl, scopes);
+
+		logger.debug("Creating service with token url: " + keyCloakTokenUrl);
+		logger.debug("Creating service with client id: " + keyCloakClientId);
+		
+		if ( keyCloakClientSecret != null && keyCloakClientSecret.trim().length() > 0 ) {
+			logger.debug("Creating service with client secret: *******");
+		} else {
+			logger.debug("Creating service with no client secret");
+		}
+		
+		CirrasUnderwritingService serviceImpl = new CirrasUnderwritingService(keyCloakClientId, keyCloakClientSecret, keyCloakTokenUrl, null);
 		
 		serviceImpl.setTopLevelRestURL(cirrasUnderwritingServiceTopLevelRestURL);
 
