@@ -68,7 +68,7 @@ public class ClaimListEndpointTest extends EndpointsTest {
 			return;
 		}
 		
-		CirrasClaimService service = getServiceUsingKeyCloakServiceAccount(new String[] {});
+		CirrasClaimService service = getServiceUsingKeyCloakServiceAccount();
 		
 		EndpointsRsrc topLevelEndpoints = service.getTopLevelEndpoints();
 		Assert.assertNotNull(topLevelEndpoints);

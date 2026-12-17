@@ -150,7 +150,7 @@ public abstract class EndpointsTest {
 		return service;
 	}
 
-	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount(String[] scopesArray) throws Oauth2ClientException {
+	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount() throws Oauth2ClientException {
 
 		Assert.assertNotNull(keyCloakTokenUrl);
 		Assert.assertNotNull(keyCloakClientId);
@@ -163,15 +163,8 @@ public abstract class EndpointsTest {
 		} else {
 			logger.debug("Creating service with no client secret");
 		}
-		
-		String scopes = "";
-		
-		for(String s: scopesArray) {
-			scopes += s + " ";
-		}
-		scopes = scopes.trim();
-		
-		CirrasClaimService service = new CirrasClaimService(keyCloakClientId, keyCloakClientSecret, keyCloakTokenUrl, scopes);
+				
+		CirrasClaimService service = new CirrasClaimService(keyCloakClientId, keyCloakClientSecret, keyCloakTokenUrl, null);
 		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
 		return service;
 	}

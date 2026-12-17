@@ -39,9 +39,6 @@ public class CirrasClaimService extends BaseRestServiceClient {
 	private static final Logger logger = LoggerFactory.getLogger(CirrasClaimService.class);
 	
 	public static final String CLIENT_VERSION = "1";
-
-	// TODO: Change to what?
-	private static final String Scopes = "WEBADE-REST.*";
 	
 	/**
 	 * Constructor used for making OAuth2 Client Credentials requests
@@ -50,7 +47,7 @@ public class CirrasClaimService extends BaseRestServiceClient {
 	 * @param webadeOauth2TokenUrl
 	 */
 	public CirrasClaimService(String webadeOauth2ClientId, String webadeOauth2ClientSecret, String webadeOauth2TokenUrl, String scopes) {
-		super(webadeOauth2ClientId, webadeOauth2ClientSecret, webadeOauth2TokenUrl, scopes != null ? scopes : Scopes);
+		super(webadeOauth2ClientId, webadeOauth2ClientSecret, webadeOauth2TokenUrl, scopes);
 		logger.debug("<CirrasClaimServiceImpl");
 		
 		logger.debug(">CirrasClaimServiceImpl");
