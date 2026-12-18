@@ -74,8 +74,9 @@ export class TokenService {
 
     public isTokenExpired(): boolean {
         let currentTime = Math.floor(Date.now() / 1000)
+        const clockSkewSeconds = 5;
 
-        if (this.keycloak.tokenParsed?.exp && this.keycloak.tokenParsed?.exp < currentTime) {
+        if (this.keycloak.tokenParsed?.exp && this.keycloak.tokenParsed?.exp < currentTime - clockSkewSeconds) {
             return true;
         }
         return false;

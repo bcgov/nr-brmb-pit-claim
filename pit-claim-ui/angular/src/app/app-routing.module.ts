@@ -18,7 +18,8 @@ export const CALCULATION_DETAIL_SCOPES = [SCOPES_UI.GET_CALCULATION, SCOPES_UI.G
 const CALCULATION_PRINTOUT_SCOPES = [SCOPES_UI.GET_CALCULATION, SCOPES_UI.GET_CODE_TABLES];
 
 const routesDesktop: Routes = [
-    { path: R.LANDING, redirectTo: R.CALCULATION_LIST, data: {scopes: LANDING_SCOPES}, pathMatch: "full" },
+    { path: R.LANDING, redirectTo: R.CALCULATION_LIST, data: {scopes: LANDING_SCOPES}, 
+      canActivate: [ResourcesAuthGuard], pathMatch: "full" },
     { path: R.CLAIM_LIST, component: ClaimsContainer, data: {scopes: CLAIMS_SCOPES}, 
       canActivate: [ResourcesAuthGuard]  
     }, 
@@ -116,7 +117,7 @@ const routesDesktop: Routes = [
 
     { path: R.UNAUTHORIZED, component: UnauthorizedPageComponent },
     { path: R.SIGN_OUT, component: SignOutPageComponent, pathMatch: "full" },
-    { path: "**", redirectTo: R.LANDING }
+    { path: "**", redirectTo: R.LANDING, canActivate: [ResourcesAuthGuard] }
 ];
 
 
