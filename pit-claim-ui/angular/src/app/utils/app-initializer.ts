@@ -5,7 +5,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import {catchError, map} from "rxjs/operators";
 import {firstValueFrom, forkJoin, of} from "rxjs";
 import {UUID} from "angular2-uuid";
-import {CODE_TABLE_CACHE, DATE_FORMATS} from "./index";
+import {CODE_TABLE_CACHE, DATE_FORMATS, saveRedirectUrl} from "./index";
 import {ApplicationStateService} from "../services/application-state.service";
 import moment from "moment";
 // import { AppConfigService, TokenService } from "@bcgov/pit-common-core-lib";
@@ -16,11 +16,7 @@ export function appInitFn(injector: Injector): () => Promise<void> {
 
   // Keeps track of the redirect link path before Keycloak authentication. 
   // This is used to restore the route after Keycloak authentication.
-  const currentPath = window.location.pathname + window.location.search;
-  if (currentPath && currentPath !== '/' && !sessionStorage.getItem('kc_return_url')) {
-      // Store the current path in sessionStorage
-      sessionStorage.setItem('kc_return_url', currentPath); // TODO: 'kc_return_url' should be kept as constant
-  }
+  saveRedirectUrl();
 
   const appStateService = injector.get(ApplicationStateService);
   //initialize the app gutter space styling based on device resolution

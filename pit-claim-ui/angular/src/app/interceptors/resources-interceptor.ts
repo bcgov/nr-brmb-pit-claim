@@ -8,7 +8,7 @@ import {RouterExtService} from "../services/router-ext.service";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {PitSnackbarComponent} from "../components/common/snackbars/pit-snackbar.component";
 import {displayErrorMessage, ErrorHandlingInstructions, getSnackbarConfig} from "../utils/user-feedback-utils";
-import {PIT_SNACKBAR_TYPES, restoreRoute} from "../utils";
+import {PIT_SNACKBAR_TYPES, restoreRoute, saveRedirectUrl} from "../utils";
 // import { AppConfigService, AuthenticationInterceptor, TokenService } from "@bcgov/pit-common-core-lib";
 import { AppConfigService } from "src/lib/services/app-config.service";
 import { TokenService } from "src/lib/services/token.service";
@@ -39,11 +39,7 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
             let requestId = headers.get("RequestId");
             if (!this.tokenService.isAuthenticated() || !this.tokenService.isTokenValid()) { 
                 // store the current route in session storage 
-                const currentPath = window.location.pathname + window.location.search;
-                if (currentPath && currentPath !== '/' && !sessionStorage.getItem('kc_return_url')) {
-                    // Store the current path in sessionStorage
-                    sessionStorage.setItem('kc_return_url', currentPath); // TODO: 'kc_return_url' should be kept as constant
-                }
+                saveRedirectUrl();
                 this.tokenService.getNewToken().then((result) => {
                     if (result) {
                         restoreRoute(this.router);
