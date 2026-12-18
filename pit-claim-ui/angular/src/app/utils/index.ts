@@ -7,7 +7,8 @@ import {Validators} from "@angular/forms";
 import {Router} from "@angular/router";
 import { UUID } from 'angular2-uuid';
 import { HttpHeaders } from '@angular/common/http';
-import { SortDirection } from '@bcgov/pit-common-core-lib';
+// import { SortDirection } from '@bcgov/pit-common-core-lib';
+import { SortDirection } from "src/lib/search/models/sort/sort-direction";
 
 export const CODE_TABLE_CACHE = {};
 
@@ -514,3 +515,60 @@ export function roundUpDecimals(number, precision) {
     return false
   }
   
+
+// sessionStorage key for the route to restore after Keycloak authentication.
+export const KC_RETURN_URL_KEY = 'kc_return_url';
+
+// A stored return URL older than this is treated as stale (for example, left
+// behind by an abandoned or failed login) and is ignored.
+export const KC_RETURN_URL_TTL_MS = 10 * 60 * 1000; // 10 minutes but can be adjusted if needed.
+// An IDIR login, including multi-factor authentication, can take a few minutes. 
+// A shorter limit could expire during a slow but real login, 
+// and the user would then land on the home page instead of their selected link.
+
+interface StoredRedirectUrl {
+    url: string;
+    savedAt: number;
+}
+
+// Returns the stored return URL if it exists and has not expired.
+// A stale or unreadable entry is removed.
+function readRedirectUrl(): string | null {
+    const raw = sessionStorage.getItem(KC_RETURN_URL_KEY);
+    if (!raw) {
+        return null;
+    }
+
+    try {
+        const stored: StoredRedirectUrl = JSON.parse(raw);
+        if (stored && typeof stored.url === 'string' && typeof stored.savedAt === 'number'
+            && Date.now() - stored.savedAt <= KC_RETURN_URL_TTL_MS) {
+            return stored.url;
+        }
+    } catch {
+        // Not valid JSON (for example, a value in the old plain-string format).
+    }
+
+    sessionStorage.removeItem(KC_RETURN_URL_KEY);
+    return null;
+}
+
+// Saves the current route so it can be restored after Keycloak authentication.
+// The first path saved wins until it is consumed by restoreRoute or expires.
+export function saveRedirectUrl(): void {
+    const currentPath = window.location.pathname + window.location.search;
+    if (!currentPath || currentPath === '/' || readRedirectUrl()) {
+        return;
+    }
+
+    const stored: StoredRedirectUrl = { url: currentPath, savedAt: Date.now() };
+    sessionStorage.setItem(KC_RETURN_URL_KEY, JSON.stringify(stored));
+}
+
+export function restoreRoute(router: Router): void {
+    const RedirectUrl = readRedirectUrl();
+    sessionStorage.removeItem(KC_RETURN_URL_KEY);
+    if (RedirectUrl) {
+        router.navigateByUrl(RedirectUrl);
+    }
+}

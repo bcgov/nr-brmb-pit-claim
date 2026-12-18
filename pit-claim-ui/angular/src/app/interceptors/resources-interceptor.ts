@@ -8,14 +8,17 @@ import {RouterExtService} from "../services/router-ext.service";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {PitSnackbarComponent} from "../components/common/snackbars/pit-snackbar.component";
 import {displayErrorMessage, ErrorHandlingInstructions, getSnackbarConfig} from "../utils/user-feedback-utils";
-import {PIT_SNACKBAR_TYPES} from "../utils";
-import { AppConfigService, AuthenticationInterceptor, TokenService } from "@bcgov/pit-common-core-lib";
+import {PIT_SNACKBAR_TYPES, restoreRoute, saveRedirectUrl} from "../utils";
+// import { AppConfigService, AuthenticationInterceptor, TokenService } from "@bcgov/pit-common-core-lib";
+import { AppConfigService } from "src/lib/services/app-config.service";
+import { TokenService } from "src/lib/services/token.service";
+import { AuthenticationInterceptor } from "src/lib/interceptors/authentication-interceptor";
+
 
 @Injectable()
 export class ResourcesInterceptor extends AuthenticationInterceptor implements HttpInterceptor {
     private tokenService;
     private refreshSnackbar;
-    private refreshWindowPromise: Promise<string>
 
     constructor(protected appConfig: AppConfigService, private snackbarService: MatSnackBar, protected injector: Injector,
                 private router: Router, private routerExtService: RouterExtService) {
@@ -23,41 +26,57 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
     }
 
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        
         let processedRequest = req;
+
         if (this.isUrlSecured(req.url)) {
-          if (!this.tokenService) {
-              this.tokenService = this.injector.get(TokenService);
-          }
-          let headers = this.getProcessedRequestHeaders(req);
-          let requestId = headers.get("RequestId");
-          if (this.tokenService.getTokenDetails()) {
-              if ( this.tokenService.isTokenExpired() ) {
 
-                    return from( this.refreshWindow().then( ( token ) => {
+            if (!this.tokenService) {
+                this.tokenService = this.injector.get(TokenService);
+            }
 
-                        this.tokenService.updateToken( token )
-
-                        let authToken = this.tokenService.getOauthToken()
-                        headers = headers.set('Authorization', 'Bearer ' + authToken)
-            
-                        processedRequest = req.clone({headers})
-
-                        if (this.refreshSnackbar) {
-                            this.refreshSnackbar.dismiss()
-                            this.refreshSnackbar = null
+            let headers = this.getProcessedRequestHeaders(req);
+            let requestId = headers.get("RequestId");
+            if (!this.tokenService.isAuthenticated() || !this.tokenService.isTokenValid()) { 
+                // store the current route in session storage 
+                saveRedirectUrl();
+                this.tokenService.getNewToken().then((result) => {
+                    if (result) {
+                        restoreRoute(this.router);
+                        const authToken = this.tokenService.getOauthToken();
+                        headers = headers.set('Authorization', 'Bearer ' + authToken);
+                        processedRequest = req.clone({headers});
+                        return this.handleRequest(requestId, next, processedRequest);
+                    } else {
+                        this.displayErrorMessage("Session expired. Please log in again.");
+                        return null;
+                        //throw new Error("Get new token failed");
+                    }
+                });
+            } else if ( this.tokenService.isTokenAboutToExpire() ) {
+                // refresh 
+                return from(this.tokenService.refreshToken()).pipe(
+                    mergeMap((isTokenRefreshed) => {
+                        if (isTokenRefreshed) {
+                            const authToken = this.tokenService.getOauthToken();
+                            headers = headers.set('Authorization', 'Bearer ' + authToken);
+                            processedRequest = req.clone({headers});
+                            return this.handleRequest(requestId, next, processedRequest);
                         }
 
-                        return this.handleRequest(requestId, next, processedRequest).toPromise()
-                    } ) )
-              } else {
-                  processedRequest = req.clone({
-                      headers: headers
-                  });
-                  return this.handleRequest(requestId, next, processedRequest);
-              }
-          } else {
-              return this.handleRequest(requestId, next, processedRequest);
-          }
+                        this.displayErrorMessage("Session expired. Please log in again.");
+                        return null;
+                        // throw new Error("Token refresh failed");
+                    })
+                );
+                
+            } else {
+                processedRequest = req.clone({
+                    headers: headers
+                });
+                return this.handleRequest(requestId, next, processedRequest);
+            }
+
         } else {
             let requestId = `CIRRAS-CLAIMS${UUID.UUID().toUpperCase()}`.replace(/-/g, "");
             return this.handleRequest(requestId, next, processedRequest);
@@ -108,10 +127,15 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
         } else if (response.status === 500) {
             //return this.createErrorHandlingInstructions(null, null, requestId ? `Server Error (500). RequestId: ${requestId}` : "Server Error (500)");
             //Show a different message if the error is No verfied yield found
-            if(response.error.messages[0].message.indexOf('No verified yield found') >= 0){
+            if(response.error.messages && response.error.messages[0].message.indexOf('No verified yield found') >= 0){
                 return null;
             }
-            return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+
+            if (response.error && response.error.messages && response.error.messages.length > 0) {
+                return this.createErrorHandlingInstructions(null, null,  `Server Error(500): ${response.error.messages[0].message}`);
+            } else {
+                return this.createErrorHandlingInstructions(null, null, `Server Error (500): : ${response.error}`);
+            }
         } else if (response.status >= 501) {
             return this.createErrorHandlingInstructions(null, null, `Server Error (${response.status}).`);
         } else if (response.status == 401) {
@@ -191,38 +215,6 @@ export class ResourcesInterceptor extends AuthenticationInterceptor implements H
         }
     }
 
-    refreshWindow(): Promise<string> {
-        if ( this.refreshWindowPromise ) return this.refreshWindowPromise
-
-        let baseUrl = this.appConfig.getConfig().application.baseUrl;
-        let refreshPage = "refresh-token.html";
-        if (baseUrl && !baseUrl.endsWith("/")) {
-            refreshPage = `/${refreshPage}`;
-        }
-        let clientId = this.appConfig.getConfig().webade.clientId;
-        let authorizeUrl = this.appConfig.getConfig().webade.oauth2Url;
-        let authScopes = this.appConfig.getConfig().webade.authScopes;
-
-        let redirectUrl = `${baseUrl}${refreshPage}`;
-        
-        this.refreshWindowPromise = this.tokenService.initRefreshTokenImplicitFlow(
-            `${authorizeUrl}?response_type=token&client_id=${clientId}&redirect_uri=${redirectUrl}&scope=${authScopes}`, 
-            "pit-claim-token",
-            (errorMessage) => {
-                this.displayRefreshErrorMessage(errorMessage);
-            }
-        )
-            .then( ( token ) => {
-                this.refreshWindowPromise = null
-                return token
-            } )
-            .catch( err => {
-                this.refreshWindowPromise = null
-                throw err
-            } )
-
-        return this.refreshWindowPromise
-    }
 
 
     getAllErrorMessages(responseError: any) {

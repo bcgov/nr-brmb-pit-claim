@@ -52,7 +52,9 @@ import {
 import { CALCULATION_UPDATE_TYPE, navigateToCalculation } from "../../../../src/app/utils";
 import { setFormStateUnsaved } from "../application/application.actions";
 import { CALCULATION_DETAIL_COMPONENT_ID } from "./calculation-detail.state";
-import { AppConfigService, TokenService } from "@bcgov/pit-common-core-lib";
+// import { AppConfigService, TokenService } from "@bcgov/pit-common-core-lib";
+import { AppConfigService } from "src/lib/services/app-config.service";
+import { TokenService } from "src/lib/services/token.service";
 
 @Injectable()
 export class CalculationDetailEffects {
@@ -75,7 +77,6 @@ loadCalculationDetail: Observable<Action> = createEffect(() => this.actions
       let payload = typedAction.payload;
       let authToken = this.tokenService.getOauthToken();
       let requestId = `CIRRAS-CLAIMS${UUID.UUID().toUpperCase()}`.replace(/-/g, "");
-
       if (payload.claimCalculationGuid ) {
         // if the calculation exists get it
         return this.cirrasClaimsAPIService.getTheCalculation(
