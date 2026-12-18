@@ -36,6 +36,9 @@ jobs:
   build-and-upload-npm-modules:
     uses: ./.github/workflows/build-npm.yml
     if: ${{ inputs.COMPONENT == 'cirras-claims-ngclient-lib' }}
+    permissions:
+      contents: read
+      packages: write
     secrets: inherit
     with:
       ENVIRONMENT: DEV
