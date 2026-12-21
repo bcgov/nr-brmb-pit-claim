@@ -1454,13 +1454,7 @@ public class CirrasClaimService {
 
 			cirrasPolicyService.claimCalculationSubmit(resource);
 		} catch (ValidationException e) {
-			// TODO: Orig code Fails because Policies API is still using wfone.
-			//       For now, just return a generic error message instead.
-			//throw new ValidationFailureException(e.getMessages());
-
-			List<Message> validationErrorsList = new ArrayList<Message>(1);
-			validationErrorsList.add(new MessageImpl("Policies API return validation error on Claim Calculation Submit"));
-			throw new ValidationFailureException(validationErrorsList);			
+			throw new ValidationFailureException(e.getMessages());
 		}
 
 		logger.debug(">cirrasPolicyService call");
