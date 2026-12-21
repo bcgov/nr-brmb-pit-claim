@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn -o -f cirras-claims-api/pom.xml test:*)",
+      "Bash(mvn -o -f cirras-claims-api/pom.xml -Dtest=*)",
+      "Bash(mvn -o -f cirras-claims-listener-api/pom.xml test:*)",
+      "Bash(mvn -o -f cirras-claims-listener-api/pom.xml -Dtest=*)",
+      "Bash(npm run test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm --prefix pit-claim-ui/angular run lint:*)",
+      "Bash(npx ng test:*)",
+      "Bash(npx ng lint:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/secrets/**)",
+      "Read(./**/application-local.yml)",
+      "Read(~/.kube/**)",
+      "Bash(git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(oc:*)",
+      "Bash(kubectl:*)",
+      "Bash(npm publish:*)",
+      "Bash(mvn deploy:*)",
+      "Bash(mvn * deploy*)",
+      "Edit(**/.claude/settings.json)",
+      "Edit(**/.claude/settings.local.json)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/settings.local.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": ".claude/hooks/protect-tests.sh" }
+        ]
+      }
+    ]
+  }
+}
