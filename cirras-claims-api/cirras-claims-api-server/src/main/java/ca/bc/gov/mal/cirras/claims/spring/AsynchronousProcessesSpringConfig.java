@@ -43,7 +43,10 @@ public class AsynchronousProcessesSpringConfig {
 	@Autowired Properties applicationProperties;
 	
 	// Imported Spring Config
-	@Autowired SecuritySpringConfig securitySpringConfig;
+	// TODO: Commented-out for now since the code that uses it is also commented out.
+	//       If it needs to be added back, then it needs to deal with SecuritySpringConfig 
+	//       bean possibly not existing when running unit tests.
+//	@Autowired SecuritySpringConfig securitySpringConfig;
 
 	// Beans provided by ServiceApiSpringConfig
 	@Autowired CirrasClaimsOutboxService cirrasClaimsOutboxService;

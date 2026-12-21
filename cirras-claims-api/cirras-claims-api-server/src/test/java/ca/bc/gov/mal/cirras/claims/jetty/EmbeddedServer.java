@@ -20,7 +20,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.WebApplicationInitializer;
 
-import ca.bc.gov.mal.cirras.claims.spring.ApplicationInitializer;
+import ca.bc.gov.mal.cirras.claims.test.spring.TestApplicationInitializer;
+
 
 public class EmbeddedServer {
 	
@@ -46,7 +47,7 @@ public class EmbeddedServer {
 					super.preConfigure(ctx);
 					ClassInheritanceMap map = new ClassInheritanceMap();
 					Set<String> set = new HashSet<>();
-					set.add(ApplicationInitializer.class.getName());
+					set.add(TestApplicationInitializer.class.getName());
 					set.add(SpringWebApplicationInitializer.class.getName());
 					map.put(WebApplicationInitializer.class.getName(), set);
 					ctx.setAttribute(CLASS_INHERITANCE_MAP, map);

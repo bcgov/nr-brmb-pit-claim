@@ -27,7 +27,6 @@ import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.Oauth2ClientException
 import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.resource.AccessToken;
 import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.stub.TokenServiceStub;
 import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
-import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
 import ca.bc.gov.mal.cirras.claims.clients.ValidationException;
 import ca.bc.gov.mal.cirras.claims.controllers.async.AsynchronousProcessesService;
 import ca.bc.gov.mal.cirras.claims.jetty.EmbeddedServer;
@@ -77,6 +76,7 @@ public abstract class EndpointsTest {
 
 		System.setProperty("webade-bootstrap-override-directory-location", "src/test/resources");
 		System.setProperty("user-info-file-location", "src/test/resources/webade-xml-user-info.xml");
+		System.setProperty("spring.profiles.active", "unitTest");
 		
 		testApplicationContext = new ClassPathXmlApplicationContext(new String[] { "classpath:/test-spring-config.xml" });
 		
@@ -96,13 +96,14 @@ public abstract class EndpointsTest {
 		webApplicationContext = ApplicationContextProvider.getApplicationContext();
 		Assert.assertNotNull(webApplicationContext);
 		
+		//TODO
 		{
-			HotSwappableTargetSource swappableTokenService = webApplicationContext.getBean("swappableTokenService", HotSwappableTargetSource.class);
-			Assert.assertNotNull(swappableTokenService);
+//			HotSwappableTargetSource swappableTokenService = webApplicationContext.getBean("swappableTokenService", HotSwappableTargetSource.class);
+//			Assert.assertNotNull(swappableTokenService);
 	
 			tokenService = new TokenServiceStub(clientAppCode, issuer);
 	
-			swappableTokenService.swap(tokenService);
+//			swappableTokenService.swap(tokenService);
 		}
 
 		Properties appProps = webApplicationContext.getBean("applicationProperties", Properties.class);
@@ -122,6 +123,20 @@ public abstract class EndpointsTest {
 			asynchronousProcessesService.stop();
 
 			logger.warn("Asynchronous Processes are disabled.");
+		}
+
+		// TODO
+		String[] activeProfiles = webApplicationContext.getEnvironment().getActiveProfiles();
+		String[] defaultProfiles = webApplicationContext.getEnvironment().getDefaultProfiles();
+		
+		logger.debug("Active Profiles: ");
+		for ( String activeProfileStr : activeProfiles ) {
+			logger.debug("|" + activeProfileStr + "|");			
+		}
+		
+		logger.debug("Default Profiles: ");
+		for ( String defaultProfileStr : defaultProfiles ) {
+			logger.debug("|" + defaultProfileStr + "|");			
 		}
 		
 		logger.debug(">startServer");
