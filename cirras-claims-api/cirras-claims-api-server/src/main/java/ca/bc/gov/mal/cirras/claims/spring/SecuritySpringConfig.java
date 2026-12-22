@@ -46,7 +46,7 @@ import ca.bc.gov.mal.pit.common.webade.oauth2.authentication.WebadeOauth2Authent
 import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.TokenService;
 
 @Configuration
-@Profile("!unitTest")
+@Profile("!ClaimsUnitTest")
 @EnableWebSecurity(debug = false)
 @Import({
 	TokenServiceSpringConfig.class   // TODO: Remove.
