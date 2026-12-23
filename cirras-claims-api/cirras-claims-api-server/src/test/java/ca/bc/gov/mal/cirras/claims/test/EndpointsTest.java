@@ -51,7 +51,8 @@ public abstract class EndpointsTest {
 
 	protected static ApplicationContext testApplicationContext;
 	protected static ApplicationContext webApplicationContext;
-	
+
+	// TODO: Remove.
 	protected static final String WebadeOauth2ClientGuid = "9374JD83HD94JSLE893H3N58DJE74999";
 	protected static final String WebadeOauth2ClientId = "TEST_SERVICE_CLIENT";
 	protected static final String WebadeOauth2ClientSecret = "password";
@@ -157,7 +158,7 @@ public abstract class EndpointsTest {
 		logger.debug("stopServer");
 	}
 
-	// TODO: Remove.
+	// TODO: Update based on getServiceUsingStub().
 	protected CirrasClaimService getService(String[] scopesArray) throws Oauth2ClientException {
 
 		throw new RuntimeException("Cannot use WebADE anymore");
@@ -178,8 +179,11 @@ public abstract class EndpointsTest {
 */
 	}
 
+	// Must set useAuthenticationStub=true (the default) in order to run tests without authenticating with KeyCloak.
 	protected CirrasClaimService getServiceUsingStub(boolean asUser, String[] scopesArray) throws Oauth2ClientException {
 
+		Assert.assertTrue(useAuthenticationStub);
+				
 		PitAuthenticationStub pas = webApplicationContext.getBean("testPitAuthenticationStub", PitAuthenticationStub.class);
 		Assert.assertNotNull(pas);
 		
@@ -225,9 +229,10 @@ public abstract class EndpointsTest {
 		pas.setUserTypeCode("SCL");		
 	}
 	
-	
+	// Must manually set useAuthenticationStub=false in order to run tests against KeyCloak.
 	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount() throws Oauth2ClientException {
 
+		Assert.assertFalse(useAuthenticationStub);
 		Assert.assertNotNull(keyCloakTokenUrl);
 		Assert.assertNotNull(keyCloakClientId);
 		
@@ -246,8 +251,11 @@ public abstract class EndpointsTest {
 	}
 	
 	
+	// Must manually set useAuthenticationStub=false in order to run tests against KeyCloak.
 	protected CirrasClaimService getServiceUsingKeyCloakAccessToken() throws Oauth2ClientException {
 		logger.debug("Creating service with test access token: " + keyCloakAccessToken);
+
+		Assert.assertFalse(useAuthenticationStub);
 		
 		CirrasClaimService service = new CirrasClaimService("Bearer " + keyCloakAccessToken);
 		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);

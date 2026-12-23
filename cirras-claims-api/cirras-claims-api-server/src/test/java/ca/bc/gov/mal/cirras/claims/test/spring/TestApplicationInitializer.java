@@ -23,6 +23,7 @@ public class TestApplicationInitializer extends AbstractSecurityWebApplicationIn
 	private static final Logger LOGGER = LoggerFactory.getLogger(TestApplicationInitializer.class);
 	
 	public TestApplicationInitializer() {
+		// This class is based on ApplicationInitializer, but changes the call to super() to include additional Spring Configuration for unit tests.
 		super(EndpointsSpringConfig.class, TestSecuritySpringConfig.class);
 		LOGGER.info("<TestApplicationInitializer");
 		

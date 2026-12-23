@@ -40,12 +40,16 @@ public class TestSecuritySpringConfig {
 		logger.info(">TestSecuritySpringConfig");
 	}
 
-	
+
+	// Use this bean to tell testJwtDecoder() what values to put in the fake Jwt that it returns.
+	// This can be called multiple times in order to simulate multiple users. It's a Singleton, so there will only ever be one instance.
 	@Bean
 	public PitAuthenticationStub testPitAuthenticationStub() {
 		return new PitAuthenticationStub();
 	}
 
+	// Creates a fake Jwt using values from testPitAuthenticationStub(). The end result is that the endpoints will get a PitUser instance 
+	// that corresponds to these inputs.
 	@Bean
 	public JwtDecoder testJwtDecoder() {
 
