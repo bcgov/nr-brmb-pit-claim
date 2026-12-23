@@ -43,7 +43,7 @@ public class SyncDopYieldContractSimpleEndpointTest extends EndpointsTest {
 	
 	@Before
 	public void prepareTests() throws CirrasClaimServiceException, Oauth2ClientException, NotFoundDaoException, DaoException{
-		service = getServiceUsingKeyCloakServiceAccount();
+		service = getServiceUsingStub(false, SCOPES);
 		topLevelEndpoints = service.getTopLevelEndpoints();
 
 		delete();

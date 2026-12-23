@@ -76,6 +76,42 @@ public class ClaimListEndpointTest extends EndpointsTest {
 		
 		logger.debug(">testTopLevelEndpoints");
 	}
+
+	@Test
+	public void testTopLevelEndpointsWithUserStub() throws CirrasClaimServiceException, Oauth2ClientException {
+		logger.debug("<testTopLevelEndpointsWithUserStub");
+		
+		if(skipTests) {
+			logger.warn("Skipping tests");
+			return;
+		}
+		
+		CirrasClaimService service = getServiceUsingStub(true, SCOPES);
+		
+		EndpointsRsrc topLevelEndpoints = service.getTopLevelEndpoints();
+		Assert.assertNotNull(topLevelEndpoints);
+		Assert.assertEquals("2.6.0-SNAPSHOT", topLevelEndpoints.getReleaseVersion());
+		
+		logger.debug(">testTopLevelEndpointsWithUserStub");
+	}
+	
+	@Test
+	public void testTopLevelEndpointsWithServiceStub() throws CirrasClaimServiceException, Oauth2ClientException {
+		logger.debug("<testTopLevelEndpointsWithServiceStub");
+		
+		if(skipTests) {
+			logger.warn("Skipping tests");
+			return;
+		}
+		
+		CirrasClaimService service = getServiceUsingStub(false, SCOPES);
+		
+		EndpointsRsrc topLevelEndpoints = service.getTopLevelEndpoints();
+		Assert.assertNotNull(topLevelEndpoints);
+		Assert.assertEquals("2.6.0-SNAPSHOT", topLevelEndpoints.getReleaseVersion());
+		
+		logger.debug(">testTopLevelEndpointsWithServiceStub");
+	}
 	
 	@Test
 	public void testSearchClaims() throws CirrasClaimServiceException, Oauth2ClientException {

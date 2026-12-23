@@ -27,10 +27,10 @@ import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.Oauth2ClientException
 import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.resource.AccessToken;
 import ca.bc.gov.mal.pit.common.webade.oauth2.token.client.stub.TokenServiceStub;
 import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
-import ca.bc.gov.mal.cirras.claims.clients.CirrasClaimService;
 import ca.bc.gov.mal.cirras.claims.clients.ValidationException;
 import ca.bc.gov.mal.cirras.claims.controllers.async.AsynchronousProcessesService;
 import ca.bc.gov.mal.cirras.claims.jetty.EmbeddedServer;
+import ca.bc.gov.mal.cirras.claims.test.spring.TestSecuritySpringConfig.PitAuthenticationStub;
 
 public abstract class EndpointsTest {
 	
@@ -41,13 +41,18 @@ public abstract class EndpointsTest {
 	// Set to true to enable Asynchronous Processes that process outboxes and publish events.
 	protected static boolean enableAsyncProcs = false;
 
+	// Set to false to use KeyCloak for authentication. Normally set to true in order to bypass KeyCloak 
+	// and use a fake user.
+	protected static boolean useAuthenticationStub = true;
+	
 	protected static final int port = 8889;
 	protected static final String contextPath = "/cirras-claims-api/v1";
 	protected static final String topLevelRestURL = "http://localhost:" + port + contextPath + "/";
 
 	protected static ApplicationContext testApplicationContext;
 	protected static ApplicationContext webApplicationContext;
-	
+
+	// TODO: Remove.
 	protected static final String WebadeOauth2ClientGuid = "9374JD83HD94JSLE893H3N58DJE74999";
 	protected static final String WebadeOauth2ClientId = "TEST_SERVICE_CLIENT";
 	protected static final String WebadeOauth2ClientSecret = "password";
@@ -77,6 +82,12 @@ public abstract class EndpointsTest {
 
 		System.setProperty("webade-bootstrap-override-directory-location", "src/test/resources");
 		System.setProperty("user-info-file-location", "src/test/resources/webade-xml-user-info.xml");
+
+		if ( useAuthenticationStub ) {
+			// Enabling this profile disables the normal SecuritySpringConfig and replaces it with 
+			// TestSecuritySpringConfig so that unit tests don't try to authentication with KeyCloak.
+			System.setProperty("spring.profiles.active", "ClaimsUnitTest");
+		}
 		
 		testApplicationContext = new ClassPathXmlApplicationContext(new String[] { "classpath:/test-spring-config.xml" });
 		
@@ -96,14 +107,15 @@ public abstract class EndpointsTest {
 		webApplicationContext = ApplicationContextProvider.getApplicationContext();
 		Assert.assertNotNull(webApplicationContext);
 		
-		{
-			HotSwappableTargetSource swappableTokenService = webApplicationContext.getBean("swappableTokenService", HotSwappableTargetSource.class);
-			Assert.assertNotNull(swappableTokenService);
+		//TODO: Remove
+//		{
+//			HotSwappableTargetSource swappableTokenService = webApplicationContext.getBean("swappableTokenService", HotSwappableTargetSource.class);
+//			Assert.assertNotNull(swappableTokenService);
 	
-			tokenService = new TokenServiceStub(clientAppCode, issuer);
+//			tokenService = new TokenServiceStub(clientAppCode, issuer);
 	
-			swappableTokenService.swap(tokenService);
-		}
+//			swappableTokenService.swap(tokenService);
+//		}
 
 		Properties appProps = webApplicationContext.getBean("applicationProperties", Properties.class);
 		keyCloakAccessToken = appProps.getProperty("KEYCLOAK_TEST_ACCESS_TOKEN");
@@ -123,6 +135,19 @@ public abstract class EndpointsTest {
 
 			logger.warn("Asynchronous Processes are disabled.");
 		}
+
+		String[] activeProfiles = webApplicationContext.getEnvironment().getActiveProfiles();
+		String[] defaultProfiles = webApplicationContext.getEnvironment().getDefaultProfiles();
+		
+		logger.debug("Active Profiles: ");
+		for ( String activeProfileStr : activeProfiles ) {
+			logger.debug("|" + activeProfileStr + "|");			
+		}
+		
+		logger.debug("Default Profiles: ");
+		for ( String defaultProfileStr : defaultProfiles ) {
+			logger.debug("|" + defaultProfileStr + "|");			
+		}
 		
 		logger.debug(">startServer");
 	}
@@ -132,9 +157,12 @@ public abstract class EndpointsTest {
 		EmbeddedServer.stop();
 		logger.debug("stopServer");
 	}
-	
-	
+
+	// TODO: Update based on getServiceUsingStub().
 	protected CirrasClaimService getService(String[] scopesArray) throws Oauth2ClientException {
+
+		throw new RuntimeException("Cannot use WebADE anymore");
+/*		
 		String scopes = "";
 		
 		for(String s: scopesArray) {
@@ -148,10 +176,63 @@ public abstract class EndpointsTest {
 		CirrasClaimService service = new CirrasClaimService("Bearer "+token.getAccessToken());
 		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
 		return service;
+*/
 	}
 
+	// Must set useAuthenticationStub=true (the default) in order to run tests without authenticating with KeyCloak.
+	protected CirrasClaimService getServiceUsingStub(boolean asUser, String[] scopesArray) throws Oauth2ClientException {
+
+		Assert.assertTrue(useAuthenticationStub);
+				
+		PitAuthenticationStub pas = webApplicationContext.getBean("testPitAuthenticationStub", PitAuthenticationStub.class);
+		Assert.assertNotNull(pas);
+		
+		if ( asUser ) {
+			setupUserPitAuthenticationStub(pas);
+		} else {
+			setupServicePitAuthenticationStub(pas);
+		}
+
+		ArrayList<String> scopesList = new ArrayList<String>();
+		if ( scopesArray != null ) {
+			for ( String scope : scopesArray ) {
+				scopesList.add(scope);
+			}
+		}
+		
+		pas.setAuthorities(scopesList);
+
+		CirrasClaimService service = new CirrasClaimService("Bearer " + pas.getAccessToken());
+		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
+		return service;
+	}
+
+	private void setupUserPitAuthenticationStub(PitAuthenticationStub pas) {
+		pas.setAccessToken("THISISAFAKETOKEN");
+		pas.setAudience("claims-local-unit-test-1234");
+		pas.setFamilyName("Smith");
+		pas.setGivenName("John");
+		pas.setIssuer(topLevelRestURL);
+		pas.setUserGuid("JOHNSMITH00000000000000000000000");
+		pas.setUserId("JSMITH");
+		pas.setUserTypeCode("GOV");
+	}
+
+	private void setupServicePitAuthenticationStub(PitAuthenticationStub pas) {
+		pas.setAccessToken("THISISAFAKETOKEN");
+		pas.setAudience("claims-local-unit-test-1234");
+		pas.setFamilyName(null);
+		pas.setGivenName(null);
+		pas.setIssuer(topLevelRestURL);
+		pas.setUserGuid(null);
+		pas.setUserId("service-account-claims-local-unit-test-1234");
+		pas.setUserTypeCode("SCL");		
+	}
+	
+	// Must manually set useAuthenticationStub=false in order to run tests against KeyCloak.
 	protected CirrasClaimService getServiceUsingKeyCloakServiceAccount() throws Oauth2ClientException {
 
+		Assert.assertFalse(useAuthenticationStub);
 		Assert.assertNotNull(keyCloakTokenUrl);
 		Assert.assertNotNull(keyCloakClientId);
 		
@@ -170,8 +251,11 @@ public abstract class EndpointsTest {
 	}
 	
 	
+	// Must manually set useAuthenticationStub=false in order to run tests against KeyCloak.
 	protected CirrasClaimService getServiceUsingKeyCloakAccessToken() throws Oauth2ClientException {
 		logger.debug("Creating service with test access token: " + keyCloakAccessToken);
+
+		Assert.assertFalse(useAuthenticationStub);
 		
 		CirrasClaimService service = new CirrasClaimService("Bearer " + keyCloakAccessToken);
 		((CirrasClaimService) service).setTopLevelRestURL(topLevelRestURL);
