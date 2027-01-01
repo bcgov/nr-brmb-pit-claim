@@ -51,7 +51,7 @@ mvn --settings=settings.xml -f <component>/pom.xml \
   clean install
 ```
 
-To run tests, use `mvn -o -f <component>/pom.xml test`, or `mvn -o -f <component>/pom.xml -Dtest=<ClassName> test` to run one test class. Offline mode (`-o`) needs no credentials, but requires the dependencies to be in the local Maven repository already, from an earlier build run with credentials.
+Both Java components set `<skipTests>true</skipTests>` in surefire, so `mvn test` does not run tests; run them from the IDE (see `cirras-claims-api/CLAUDE.md`). `mvn -o -f <component>/pom.xml test-compile` checks that the tests compile. Offline mode (`-o`) needs no credentials, but requires the dependencies to be in the local Maven repository already, from an earlier build run with credentials.
 
 ## UI commands (`pit-claim-ui/angular`)
 
@@ -79,4 +79,4 @@ Work is tracked in Jira project `PIM`. Branches are named `feature/PIM-<number>-
 
 ## Claude Code project settings
 
-`.claude/settings.json` denies `git push`, `git reset --hard`, `rm -rf`, `curl`, `wget`, `oc`, `kubectl`, `npm publish` and any `mvn` command that runs the `deploy` phase (`mvn deploy` or `mvn <options> deploy`), and denies reading secrets, `.env` files and the OpenShift login in `~/.kube`. Pushing, publishing artifacts and deploying to OpenShift are left to the developer. Edit and Write calls run `.claude/hooks/protect-tests.sh` first, which blocks edits to test files when `TDD_PHASE=green`.
+`.claude/settings.json` denies `git push`, `git reset --hard`, `rm -rf`, `curl`, `wget`, `oc`, `kubectl`, `npm publish` and any `mvn` command that runs the `deploy` phase (`mvn deploy` or `mvn <options> deploy`), and denies reading secrets, `.env` files, the OpenShift login in `~/.kube`, the `static.properties` files under `src/test/resources` (which hold the dev secrets) and the local Docker settings in `local-config/`. Maven commands are not pre-approved: an allow rule for `mvn ... test` would also allow any other goal added to the command. Pushing, publishing artifacts and deploying to OpenShift are left to the developer. Edit and Write calls run `.claude/hooks/protect-tests.sh` first, which blocks edits to test files when `TDD_PHASE=green`.

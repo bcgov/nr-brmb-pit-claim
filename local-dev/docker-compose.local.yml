@@ -1,0 +1,97 @@
+# Local Docker setup for the Claims API and the Claims UI.
+# Start it with local-dev/start-local.ps1, which builds the WAR and the Angular bundle first.
+# The images are built from the same Dockerfiles that the GitHub workflows use for OpenShift.
+
+name: pit-claim-local
+
+services:
+
+  claims-api:
+    build:
+      context: ../cirras-claims-api
+      dockerfile: Dockerfile
+    image: cirras-claims-api:local
+    container_name: cirras-claims-api-local
+    # The settings the API receives. Entries without a value are passed through from the environment
+    # of the docker compose process: start-local.ps1 reads them from
+    # cirras-claims-api/cirras-claims-api-server/src/test/resources/static.properties, applies the
+    # local overrides from local-config/claims-api.env, and sets them for docker compose only.
+    # No value is written to another file.
+    # start-local.ps1 reads this list to know which settings to pass, so this is the only list to
+    # maintain. It matches openshift/cirras-claims-api-configmap.yaml plus the Vault secrets.
+    environment:
+      # Set as TZ from TIME_ZONE, as openshift/cirras-claims-api-deployment.yaml does.
+      - TZ=${TIME_ZONE:-America/Vancouver}
+      # Database
+      - POSTGRES_URL
+      - POSTGRES_USERNAME
+      - POSTGRES_PASSWORD
+      - POSTGRES_RESOURCE_NAME
+      - POSTGRES_MAXACTIVE
+      # Tomcat
+      - TOMCAT_PORT
+      - TOMCAT_MAX_THREADS
+      - CONNECTION_TIMEOUT
+      - LOG_LEVEL
+      # WebADE / OAuth2
+      - WEBADE_USERNAME
+      - WEBADE_PASSWORD
+      - WEBADE_MAXACTIVE
+      - WEBADE_GET_TOKEN_URL
+      - WEBADE_CHECK_TOKEN_URL
+      - WEBADE_OAUTH2_AUTHORIZE_URL
+      - CIRRAS_CLAIMS_REST_CLIENT_ID
+      - CIRRAS_CLAIMS_REST_SECRET
+      # Other APIs
+      - CIRRAS_POLICIES_API_URL
+      - CIRRAS_UNDERWRITING_API_URL
+      # Messaging
+      - MESSAGE_QUEUE_URL
+      - MESSAGE_QUEUE_CLAIMS_REST_NKEY_SEED
+      # Email
+      - EMAIL_HOST_NAME
+      - EMAIL_PORT
+      - EMAIL_FROM_ADDRESS
+      - EMAIL_ADMIN_ADDRESS
+      - EMAIL_ERROR_SEND_FREQUENCY
+      - EMAIL_MASTER_TASK_SYNCH_ERROR_SUBJECT
+      - EMAIL_OUTBOX_SYNCH_ERROR_SUBJECT
+      - APPLICATION_ENVIRONMENT_NAME
+      # Outbox polling
+      - POLLING_OUTBOX_ENABLED
+      - POLLING_OUTBOX_SECONDS_FREQUENCY
+      - POLLING_OUTBOX_MAX_RECORDS
+      - POLLING_OUTBOX_MAX_ITERATIONS
+    ports:
+      # Tomcat serves plain HTTP on 8443 (deploy-tools/server.xml has no SSLEnabled); in OpenShift the route terminates TLS.
+      # Bound to 127.0.0.1: only this machine can reach the API, which is connected to the shared dev database.
+      - "127.0.0.1:8443:8443"
+    extra_hosts:
+      # Lets the container reach services on the Windows host, such as the oc port-forward to Postgres.
+      - "host.docker.internal:host-gateway"
+
+  claims-ui:
+    build:
+      context: ../pit-claim-ui
+      dockerfile: Dockerfile
+    image: pit-claim-ui:local
+    container_name: pit-claim-ui-local
+    depends_on:
+      - claims-api
+    # server.js writes these values into assets/data/appConfig.json at startup.
+    # The browser calls the API, so the API address uses localhost, not the service name.
+    # Each value can be overridden by an environment variable of the same name on the host.
+    environment:
+      TOMCAT_PORT: "8080"
+      APPLICATION_ENVIRONMENT_NAME: ${APPLICATION_ENVIRONMENT_NAME:-LOCAL}
+      BASE_URL: ${BASE_URL:-http://localhost:11200/pub/pit-claim/}
+      CIRRAS_CLAIMS_REST_URI: ${CIRRAS_CLAIMS_REST_URI:-http://localhost:8443/cirras-claims-api/v1}
+      PIT_UNDERWRITING_UI_URL: ${PIT_UNDERWRITING_UI_URL:-https://cirras-underwriting-ui-route-dev-a12541-dev.apps.silver.devops.gov.bc.ca/pub/cirras-underwriting}
+      WEBADE_OAUTH2_AUTHORIZE_URL: ${WEBADE_OAUTH2_AUTHORIZE_URL:-https://d1auth.vividsolutions.com/pub/webade-oauth2/oauth/authorize}
+      WEBADE_OAUTH2_ENABLE_CHECKTOKEN: ${WEBADE_OAUTH2_ENABLE_CHECKTOKEN:-true}
+      UI_CHECKTOKEN_ENDPOINT: ${UI_CHECKTOKEN_ENDPOINT:-http://localhost:8443/cirras-claims-api/v1/checkToken}
+      WEBADE_OAUTH2_SITEMINDER_URL: ${WEBADE_OAUTH2_SITEMINDER_URL:-https://logontest.gov.bc.ca/clp-cgi/logoff.cgi?returl=}
+      WEBADE_OAUTH2_SCOPES: ${WEBADE_OAUTH2_SCOPES:-CIRRAS_CLAIMS.CLAIMS_MONITOR CIRRAS_CLAIMS.CLAIMS_SUPER_ADMIN CIRRAS_CLAIMS.CLAIMS_MANAGER CIRRAS_CLAIMS.CLAIMS_VIEWER CIRRAS_CLAIMS.SEARCH_CALCULATIONS CIRRAS_CLAIMS.SEARCH_CLAIMS CIRRAS_CLAIMS.GET_CALCULATION CIRRAS_CLAIMS.CREATE_CALCULATION CIRRAS_CLAIMS.UPDATE_CALCULATION CIRRAS_CLAIMS.REFRESH_DATA CIRRAS_CLAIMS.PRINT_CALCULATION CIRRAS_CLAIMS.FINALIZE_CALCULATION CIRRAS_CLAIMS.REPLACE_CALCULATION CIRRAS_CLAIMS.DELETE_CALCULATION CIRRAS_CLAIMS.GET_CODE_TABLES CIRRAS_CLAIMS.GET_TOP_LEVEL}
+    ports:
+      # Bound to 127.0.0.1: only this machine can reach the UI.
+      - "127.0.0.1:11200:8080"

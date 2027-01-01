@@ -1,0 +1,4 @@
+# Shell scripts run inside Linux containers (for example deploy-tools/setenv.sh copied into the
+# Tomcat images). They must keep LF line endings on every checkout, including Windows checkouts
+# with core.autocrlf=true; CRLF line endings break the line continuations and stop Tomcat from starting.
+*.sh text eol=lf

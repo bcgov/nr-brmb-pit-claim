@@ -1,11 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "Bash(mvn -o -f cirras-claims-api/pom.xml test:*)",
-      "Bash(mvn -o -f cirras-claims-api/pom.xml -Dtest=*)",
-      "Bash(mvn -o -f cirras-claims-listener-api/pom.xml test:*)",
-      "Bash(mvn -o -f cirras-claims-listener-api/pom.xml -Dtest=*)",
-      "Bash(npm run test:*)",
       "Bash(npm run lint:*)",
       "Bash(npm --prefix pit-claim-ui/angular run lint:*)",
       "Bash(npx ng test:*)",
@@ -26,6 +21,8 @@
       "Read(./**/secrets/**)",
       "Read(./**/application-local.yml)",
       "Read(~/.kube/**)",
+      "Read(./**/src/test/resources/static.properties)",
+      "Read(./local-config/**)",
       "Bash(git push:*)",
       "Bash(git reset --hard:*)",
       "Bash(rm -rf:*)",
