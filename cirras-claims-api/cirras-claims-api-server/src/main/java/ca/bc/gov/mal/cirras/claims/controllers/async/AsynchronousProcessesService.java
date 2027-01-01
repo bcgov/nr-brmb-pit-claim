@@ -82,7 +82,15 @@ public class AsynchronousProcessesService implements ApplicationListener<Applica
 				long period = PropertyUtils.getProperty(this.applicationProperties, MASTER_TASK_POLLING_PERIOD_KEY, 60 * 5000); // every 5 min.
 				logger.info("AsynchronousProcessesService.start(): MASTER_TASK_POLLING_PERIOD_KEY=" + period);
 
-				if (period < 0) {
+				// The master task exists only to run outbox polling on one node. With polling disabled, this
+				// node must not take part in the master election: it could win the election and then
+				// process nothing, which stops outbox processing on every node sharing the database.
+				Boolean outboxPollingEnabled = PropertyUtils.getProperty(this.applicationProperties, AsynchronousTimerTask.OUTBOX_POLLING_ENABLED_KEY, Boolean.TRUE);
+
+				if (!Boolean.TRUE.equals(outboxPollingEnabled)) {
+
+					logger.warn("AsyncMasterTask is disabled because " + AsynchronousTimerTask.OUTBOX_POLLING_ENABLED_KEY + " is false. This node does not take part in the master election.");
+				} else if (period < 0) {
 
 					logger.warn("AsyncMasterTask is disabled.");
 				} else {
